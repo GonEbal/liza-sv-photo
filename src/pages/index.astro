@@ -1,78 +1,67 @@
 ---
-const title = "Liza Sv Photography";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getSiteContent } from '../lib/sanity';
+
+const { site, collections } = await getSiteContent();
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#F7F4EF" />
-    <meta name="description" content="Editorial wedding, elopement, engagement, and film photography by Liza Sv." />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <p class="kicker">WEDDINGS · ELOPEMENTS · ENGAGEMENTS</p>
-      <h1>Liza Sv</h1>
-      <p class="subtitle">Digital, 35mm film, and Super 8</p>
-      <p class="status">The new portfolio is on its way.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout title="Liza Sv Photography">
+  <Header />
+  <main>
+    <section class="hero">
+      <img src="/defaults/hero.svg" alt="Editorial wedding portrait at golden hour" fetchpriority="high" />
+      <div class="hero-copy">
+        <p class="kicker">{site.heroKicker}</p>
+        <h1>{site.heroHeadline}</h1>
+      </div>
+    </section>
+
+    <section class="intro shell">
+      <p class="kicker">A considered record</p>
+      <h2>{site.philosophyHeading}</h2>
+      <p>{site.philosophyBody}</p>
+    </section>
+
+    <section class="stories shell">
+      <div class="section-heading"><p class="kicker">Selected stories</p><a href="/work">View all work</a></div>
+      {collections.slice(0, 4).map((collection, index) => (
+        <article class:list={['story', index % 2 === 1 && 'story--reverse']}>
+          <a class="story-image" href={`/collections/${collection.slug}`}><img src={collection.coverImage} alt={collection.coverAlt} loading={index === 0 ? 'eager' : 'lazy'} /></a>
+          <div class="story-copy">
+            <p class="kicker">{collection.location} · {collection.mediums.join(' / ')}</p>
+            <h3>{collection.title}</h3>
+            <p>{collection.storyIntro}</p>
+            <a class="text-link" href={`/collections/${collection.slug}`}>View story</a>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="artist shell">
+      <img src="/defaults/portrait.svg" alt="Liza Sv, wedding and film photographer" loading="lazy" />
+      <div><p class="kicker">The artist</p><h2>A little more about the person behind the lens.</h2><p>{site.artistIntro}</p><a class="text-link" href="/about">Meet Liza</a></div>
+    </section>
+
+    <section class="travel shell">
+      <p class="kicker">Travel notes</p>
+      <div>{site.travelNotes.map(note => <p><strong>{note.period}</strong><span>{note.location}</span></p>)}</div>
+    </section>
+
+    <section class="closing shell"><p class="kicker">Now booking</p><a href="/contact">Tell me about your story</a></section>
+  </main>
+  <Footer />
+</BaseLayout>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(html),
-  :global(body) {
-    min-height: 100%;
-  }
-
-  :global(body) {
-    margin: 0;
-    background: #F7F4EF;
-    color: #1F1C18;
-    font-family: Inter, "Helvetica Neue", sans-serif;
-  }
-
-  main {
-    min-height: 100vh;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    padding: 48px 24px;
-    text-align: center;
-  }
-
-  .kicker,
-  .status {
-    margin: 0;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  h1 {
-    margin: 18px 0 8px;
-    font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: clamp(72px, 13vw, 160px);
-    font-weight: 300;
-    line-height: 0.86;
-    letter-spacing: -0.04em;
-  }
-
-  .subtitle {
-    margin: 18px 0 32px;
-    color: #6E665D;
-    font-family: "Cormorant Garamond", Georgia, serif;
-    font-size: clamp(18px, 3vw, 28px);
-  }
-
-  .status {
-    padding-top: 24px;
-    border-top: 1px solid #DDD5C9;
-  }
+  .hero{position:relative;height:calc(100svh - 64px);min-height:620px;overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover;filter:saturate(.72) contrast(.94)}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(31,28,24,.42))}
+  .hero-copy{position:absolute;z-index:1;left:clamp(24px,6vw,96px);bottom:clamp(48px,9vw,112px);color:white;max-width:760px}.hero-copy h1{margin:.15em 0 0;font-size:clamp(64px,9vw,132px);line-height:.82}
+  .intro{max-width:980px;text-align:center;padding-top:140px;padding-bottom:140px}.intro h2{max-width:800px;margin:18px auto 28px;font-size:clamp(44px,6vw,76px);line-height:1}.intro>p:last-child{max-width:680px;margin:auto;color:var(--secondary);font-size:19px}
+  .section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.stories{padding-bottom:80px}.story{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:120px}.story--reverse{grid-template-columns:minmax(260px,.55fr) minmax(0,1.45fr)}.story--reverse .story-image{order:2}
+  .story-image{display:block;overflow:hidden}.story-image img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .8s}.story-image:hover img{transform:scale(1.015)}.story-copy{padding-bottom:24px}.story-copy h3{margin:.35em 0 .45em;font-size:clamp(44px,5vw,72px);line-height:.95}.story-copy>p:not(.kicker){color:var(--secondary)}
+  .artist{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,7vw,96px);align-items:center;padding-bottom:140px}.artist img{width:100%;aspect-ratio:4/5;object-fit:cover}.artist h2{font-size:clamp(44px,5vw,68px);line-height:1}.artist p:not(.kicker){color:var(--secondary);max-width:520px}
+  .travel{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);display:grid;grid-template-columns:.5fr 1.5fr;padding-top:32px;padding-bottom:32px}.travel div{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.travel p{margin:0}.travel strong,.travel span{display:block}.travel span{color:var(--secondary);margin-top:8px}
+  .closing{min-height:420px;display:grid;place-content:center;text-align:center}.closing a{font-family:var(--serif);font-size:clamp(48px,8vw,104px);line-height:1;border-bottom:1px solid var(--ink)}
+  @media(max-width:760px){.story,.story--reverse{grid-template-columns:1fr;margin-bottom:80px}.story--reverse .story-image{order:0}.story-copy{padding:0}.artist{grid-template-columns:1fr}.travel{grid-template-columns:1fr;gap:24px}.travel div{grid-template-columns:1fr}}
 </style>

@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WorkFilter from '../components/WorkFilter';
+import { getSiteContent } from '../lib/sanity';
+const { collections } = await getSiteContent();
+---
+<BaseLayout title="Work — Liza Sv Photography">
+  <Header />
+  <main class="shell">
+    <header class="page-head"><p class="kicker">Portfolio</p><h1>Stories in motion.</h1></header>
+    <WorkFilter items={collections} client:load />
+  </main>
+  <Footer />
+</BaseLayout>
+<style is:global>
+  .page-head{padding:110px 0 70px}.page-head h1{margin:0;font-size:clamp(64px,9vw,120px);line-height:.9}
+  .filters{display:flex;gap:28px;border-bottom:1px solid var(--hairline);margin-bottom:48px;overflow-x:auto}.filters button{border:0;background:none;font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:12px 0;cursor:pointer;color:var(--secondary)}.filters button[aria-selected=true]{color:var(--ink);border-bottom:1px solid var(--ink)}
+  .work-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px 32px;padding-bottom:140px}.work-card img{width:100%;aspect-ratio:4/5;object-fit:cover}.work-card h2{font-size:clamp(36px,4vw,56px);margin:.15em 0}.work-card .kicker{margin-top:18px}
+  @media(max-width:760px){.work-grid{grid-template-columns:1fr}.page-head{padding:72px 0 48px}}
+</style>

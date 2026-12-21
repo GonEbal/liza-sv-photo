@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import InquiryForm from '../components/InquiryForm';
+---
+<BaseLayout title="Inquire — Liza Sv Photography">
+  <Header /><main class="contact shell"><div><p class="kicker">Inquire</p><h1>Tell me where your story begins.</h1><p>I’d be honored to hear what you’re planning.</p></div><InquiryForm client:load /></main><Footer />
+</BaseLayout>
+<style is:global>.contact{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(48px,9vw,120px);padding:120px 0}.contact h1{font-size:clamp(56px,7vw,96px);line-height:.88;margin:16px 0 32px}.contact form{display:grid;gap:20px}.contact label{display:grid;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.contact input,.contact textarea{width:100%;border:0;border-bottom:1px solid var(--hairline);background:transparent;border-radius:0;padding:12px 0;font:400 16px var(--sans);color:var(--ink);text-transform:none}.contact textarea{resize:vertical}.contact button{justify-self:start;border:1px solid var(--ink);background:var(--ink);color:var(--canvas);padding:14px 22px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.honeypot{position:absolute!important;left:-10000px!important}.form-status{margin:0;color:var(--secondary)}@media(max-width:760px){.contact{grid-template-columns:1fr;padding:72px 0}}</style>

@@ -3,6 +3,10 @@
   "account_id": "48132c6613db06af884827f956ab5e2b",
   "compatibility_date": "2026-12-21",
   "main": "worker/index.ts",
+  "vars": {
+    "INQUIRY_TO_EMAIL": "lizasvirschik@gmail.com",
+    "RESEND_FROM_EMAIL": "Liza Sv <onboarding@resend.dev>"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

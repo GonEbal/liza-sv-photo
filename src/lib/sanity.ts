@@ -1,91 +1,166 @@
 import { createClient } from '@sanity/client';
-import type { Collection, SiteSettings } from './types';
+import { createImageUrlBuilder } from '@sanity/image-url';
+import type { Collection, ImageSource, SiteSettings } from './types';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production';
 
+const localDimensions: Record<string, { width: number; height: number }> = {
+  hero: { width: 1500, height: 2250 },
+  'collection-02': { width: 1500, height: 2250 },
+  'collection-03': { width: 1500, height: 1875 },
+  'collection-04': { width: 1500, height: 2250 },
+  'collection-05': { width: 1500, height: 2250 },
+  'collection-06': { width: 1500, height: 2250 },
+  'collection-07': { width: 1500, height: 2250 },
+  'collection-08': { width: 1500, height: 1000 },
+  'collection-09': { width: 1500, height: 1875 }
+};
+
+const localImage = (name: string, alt: string): ImageSource => {
+  const { width, height } = localDimensions[name];
+  const sizes = [640, 1024, width].filter((candidate, index, values) => candidate <= width && values.indexOf(candidate) === index);
+  return {
+    src: `/defaults/${name}.webp`,
+    srcSet: sizes.map(candidate => `/defaults/${name}${candidate === width ? '' : `-${candidate}`}.webp ${candidate}w`).join(', '),
+    sizes: '(max-width: 760px) 100vw, 50vw',
+    width,
+    height,
+    alt
+  };
+};
+
 const fallbackSite: SiteSettings = {
   siteTitle: 'Liza Sv',
-  heroKicker: 'SAN FRANCISCO + DESTINATION · 35MM FILM & SUPER 8',
-  heroHeadline: 'Stories that feel lived in.',
-  philosophyHeading: 'Photographs should hold more than a pose.',
-  philosophyBody: 'Honest, artful wedding stories photographed across digital, 35mm film, and Super 8.',
-  artistIntro: 'Liza Sv is a wedding and film photographer drawn to movement, quiet gestures, and the honest shape of a day.',
+  heroMediaType: 'image',
+  heroImage: localImage('hero', 'A couple photographed by Liza Sv on the California coast.'),
+  heroKicker: 'SAN FRANCISCO & BEYOND',
+  heroHeadline: 'Documentary & Editorial Photography',
+  philosophyHeading: 'Timeless, honest images that feel like you.',
+  philosophyBody: 'I create timeless, honest images that reflect your story and personality — photos that feel like you. Every session is thoughtfully tailored to be relaxed, intentional, and true to your vision.',
+  artistImage: localImage('collection-02', 'A couple photographed by Liza Sv.'),
+  artistIntro: 'Based in San Francisco and open to travel, Liza photographs engagements, portraits, city hall ceremonies, elopements, weddings, and destinations.',
   travelNotes: [
-    { period: 'SPRING 2027', location: 'California Coast' },
-    { period: 'SUMMER 2027', location: 'European Cities' },
-    { period: 'AUTUMN 2027', location: 'Worldwide' }
+    { period: 'Frequent visits', location: 'California' },
+    { period: 'Frequent visits', location: 'Hawaii' },
+    { period: 'Frequent visits', location: 'New York City' }
   ]
 };
 
-const fallbackCollections: Collection[] = [
-  {
-    title: 'Along the Coast',
-    slug: 'along-the-coast',
-    category: 'elopement',
-    location: 'Big Sur, California',
-    date: 'October 2026',
-    mediums: ['Digital', '35mm Film'],
-    storyIntro: 'Wind, cliffs, and an afternoon made unhurried.',
-    coverImage: '/defaults/collection-1.svg',
-    coverAlt: 'Editorial coastal elopement',
-    order: 1,
-    photos: [
-      { image: '/defaults/collection-1.svg', alt: 'Coastal portrait', caption: 'Big Sur', layoutHint: 'full' },
-      { image: '/defaults/collection-2.svg', alt: 'Couple walking', caption: 'After the ceremony', layoutHint: 'pair' },
-      { image: '/defaults/portrait.svg', alt: 'Quiet portrait', layoutHint: 'pair' }
-    ]
-  },
-  {
-    title: 'A Sunday in the City',
-    slug: 'sunday-in-the-city',
-    category: 'engagement',
-    location: 'San Francisco, California',
-    date: 'September 2026',
-    mediums: ['Digital', '35mm Film', 'Super 8'],
-    storyIntro: 'A familiar city, seen with a little more wonder.',
-    coverImage: '/defaults/collection-2.svg',
-    coverAlt: 'Couple on an urban city street',
-    super8VideoUrl: '',
-    order: 2,
-    photos: [
-      { image: '/defaults/collection-2.svg', alt: 'City portrait', layoutHint: 'full' },
-      { image: '/defaults/hero.svg', alt: 'Golden hour portrait', layoutHint: 'pair' },
-      { image: '/defaults/portrait.svg', alt: 'Quiet street portrait', layoutHint: 'pair' }
-    ]
-  },
-  {
-    title: 'At the Garden Table',
-    slug: 'garden-table',
-    category: 'wedding',
-    location: 'Sonoma, California',
-    date: 'August 2026',
-    mediums: ['Digital', '35mm Film'],
-    storyIntro: 'Long-table dinner, late summer light, and everything in between.',
-    coverImage: '/defaults/portrait.svg',
-    coverAlt: 'Garden wedding portrait',
-    order: 3,
-    photos: [
-      { image: '/defaults/portrait.svg', alt: 'Garden portrait', layoutHint: 'full' },
-      { image: '/defaults/collection-1.svg', alt: 'Wedding moment', layoutHint: 'pair' },
-      { image: '/defaults/collection-2.svg', alt: 'Celebration moment', layoutHint: 'pair' }
-    ]
-  }
+const portfolioAlts = [
+  'A couple together on a coastal bluff, photographed by Liza Sv.',
+  'An engagement portrait by the California coast.',
+  'A couple walking on a San Francisco beach.',
+  'A couple sharing a toast by the water.',
+  'A couple together on the beach.',
+  'A close portrait of a couple at the coast.',
+  'A couple sharing a quiet moment by the sea.',
+  'A couple together on the beach in warm light.',
+  'A couple walking along the shoreline.'
 ];
+
+const fallbackCollections: Collection[] = [{
+  title: 'A San Francisco Engagement',
+  slug: 'san-francisco-engagement',
+  category: 'engagement',
+  location: 'San Francisco, California',
+  mediums: [],
+  storyIntro: 'An engagement session by the coast, photographed by Liza Sv.',
+  coverImage: localImage('hero', portfolioAlts[0]),
+  coverAlt: portfolioAlts[0],
+  order: 1,
+  photos: portfolioAlts.map((alt, index) => ({
+    image: localImage(index === 0 ? 'hero' : `collection-${String(index + 1).padStart(2, '0')}`, alt),
+    alt,
+    layoutHint: index === 7 ? 'full' : 'pair'
+  }))
+}];
+
+interface SanityImage {
+  alt?: string;
+  asset?: {
+    _id: string;
+    metadata?: { dimensions?: { width: number; height: number } };
+  };
+}
+
+interface SanitySiteDocument extends Partial<Omit<SiteSettings, 'heroImage' | 'artistImage'>> {
+  heroImage?: SanityImage;
+  artistPortrait?: SanityImage;
+}
+
+interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'photos'> {
+  coverImage?: SanityImage;
+  coverAlt?: string;
+  photos?: Array<Omit<Collection['photos'][number], 'image'> & { image?: SanityImage }>;
+}
+
+function imageSource(image: SanityImage | null | undefined, fallback: ImageSource, builder: ReturnType<typeof createImageUrlBuilder> | null): ImageSource {
+  const asset = image?.asset;
+  if (!asset?._id || !builder) return { ...fallback, alt: image?.alt || fallback.alt };
+
+  const dimensions = asset.metadata?.dimensions;
+  const width = dimensions?.width ?? 1600;
+  const height = dimensions?.height ?? 2400;
+  const source = { _type: 'image' as const, asset: { _ref: asset._id } };
+  const widths = [640, 960, 1280, 1600].filter(candidate => candidate < width).concat(width);
+  const url = (candidate: number) => builder.image(source).width(candidate).auto('format').url();
+
+  return {
+    src: url(width),
+    srcSet: widths.map(candidate => `${url(candidate)} ${candidate}w`).join(', '),
+    sizes: '(max-width: 760px) 100vw, 50vw',
+    width,
+    height,
+    alt: image?.alt || fallback.alt
+  };
+}
 
 export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[] }> {
   if (!projectId) return { site: fallbackSite, collections: fallbackCollections };
+
+  const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: true });
+  const builder = createImageUrlBuilder(client);
   try {
-    const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: true });
-    const [site, collections] = await Promise.all([
-      client.fetch(`*[_type == "siteSettings"][0]{siteTitle,heroKicker,heroHeadline,philosophyHeading,philosophyBody,artistIntro,travelNotes}`),
-      client.fetch(`*[_type == "collection"] | order(order asc){title,"slug":slug.current,category,location,date,mediums,storyIntro,"coverImage":coverImage.asset->url,"coverAlt":coverImage.alt,super8VideoUrl,order,photos[]{ "image":image.asset->url,alt,caption,layoutHint }}`)
+    const [siteDocument, collectionDocuments] = await Promise.all([
+      client.fetch<SanitySiteDocument | null>(`*[_type == "siteSettings"][0]{
+        siteTitle,heroMediaType,heroVideoUrl,heroKicker,heroHeadline,philosophyHeading,philosophyBody,artistIntro,travelNotes,
+        "heroImage":heroImage{alt,asset->{_id,metadata{dimensions{width,height}}}},
+        "artistPortrait":artistPortrait{alt,asset->{_id,metadata{dimensions{width,height}}}}
+      }`),
+      client.fetch<SanityCollectionDocument[]>(`*[_type == "collection"] | order(order asc){
+        title,"slug":slug.current,category,location,date,mediums,storyIntro,
+        "coverImage":coverImage{alt,asset->{_id,metadata{dimensions{width,height}}}},
+        "coverAlt":coverImage.alt,super8VideoUrl,order,
+        photos[]{ "image":image{alt,asset->{_id,metadata{dimensions{width,height}}}},alt,caption,layoutHint }
+      }`)
     ]);
-    return {
-      site: site ? { ...fallbackSite, ...site } : fallbackSite,
-      collections: collections?.length ? collections : fallbackCollections
-    };
-  } catch {
+
+    const site: SiteSettings = siteDocument ? {
+      ...fallbackSite,
+      ...siteDocument,
+      heroImage: imageSource(siteDocument.heroImage, fallbackSite.heroImage, builder),
+      artistImage: imageSource(siteDocument.artistPortrait, fallbackSite.artistImage, builder)
+    } : fallbackSite;
+
+    const collections: Collection[] =     collectionDocuments?.length
+    ? collectionDocuments.map(collection => {
+          const fallback = fallbackCollections[0];
+          return {
+            ...collection,
+            coverImage: imageSource(collection.coverImage, fallback.coverImage, builder),
+          coverAlt: collection.coverAlt || collection.coverImage?.alt || fallback.coverAlt,
+          photos: collection.photos?.map((photo, photoIndex) => ({
+              ...photo,
+              image: imageSource(photo.image, fallback.photos[photoIndex % fallback.photos.length].image, builder)
+            })) ?? []
+          };
+        })
+      : fallbackCollections;
+
+    return { site, collections };
+  } catch (error) {
+    if (import.meta.env.DEV) console.warn('Sanity content fetch failed; using bundled portfolio defaults.', error);
     return { site: fallbackSite, collections: fallbackCollections };
   }
 }

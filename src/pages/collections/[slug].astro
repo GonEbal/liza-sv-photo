@@ -3,7 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Lightbox from '../../components/Lightbox';
+import PageAnalytics from '../../components/PageAnalytics';
 import { getSiteContent } from '../../lib/sanity';
+import type { Collection } from '../../lib/types';
 
 export async function getStaticPaths() {
   const { collections } = await getSiteContent();
@@ -11,15 +13,18 @@ export async function getStaticPaths() {
 }
 
 const { collection, collections } = Astro.props;
-const currentIndex = collections.findIndex((item:any) => item.slug === collection.slug);
+const currentIndex = collections.findIndex((item: Collection) => item.slug === collection.slug);
 const next = collections[(currentIndex + 1) % collections.length];
 ---
 <BaseLayout title={`${collection.title} — Liza Sv Photography`} description={collection.storyIntro}>
+  <PageAnalytics event="collection_opened" slug={collection.slug} client:load />
   <Header /><main>
-    <header class="collection-head shell"><p class="kicker">{collection.location} · {collection.date}</p><h1>{collection.title}</h1><p>{collection.storyIntro}</p><p class="kicker">{collection.mediums.join(' / ')}</p></header>
+    <header class="collection-head shell"><p class="kicker">{collection.location}{collection.date ? ` · ${collection.date}` : ''}</p><h1>{collection.title}</h1><p>{collection.storyIntro}</p>{collection.mediums.length > 0 && <p class="kicker">{collection.mediums.join(' / ')}</p>}</header>
     {collection.super8VideoUrl&&<video class="super8" src={collection.super8VideoUrl} muted autoplay loop playsinline></video>}
     <section class="gallery shell"><Lightbox photos={collection.photos} slug={collection.slug} client:load /></section>
-    <a class="next shell" href={`/collections/${next.slug}`}><p class="kicker">Next story</p><h2>{next.title}</h2><span>View story →</span></a>
+    {collections.length > 1
+      ? <a class="next shell" href={`/collections/${next.slug}`}><p class="kicker">Next story</p><h2>{next.title}</h2><span>View story →</span></a>
+      : <a class="next shell" href="/work"><p class="kicker">Portfolio</p><h2>Explore all work</h2><span>View work →</span></a>}
   </main><Footer />
 </BaseLayout>
 <style is:global>

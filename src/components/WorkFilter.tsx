@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Collection } from '../lib/types';
+import PhotoSequence from './PhotoSequence';
 
 export default function WorkFilter({ items }: { items: Collection[] }) {
   const [filter,setFilter] = useState('All');
@@ -11,7 +12,7 @@ export default function WorkFilter({ items }: { items: Collection[] }) {
     </div>
     <div className="work-grid">
       {visible.map(item => <a className="work-card" href={`/collections/${item.slug}`} key={item.slug}>
-        <img src={item.coverImage.src} srcSet={item.coverImage.srcSet} sizes={item.coverImage.sizes} width={item.coverImage.width} height={item.coverImage.height} alt={item.coverAlt} loading="lazy" />
+        <PhotoSequence images={[item.coverImage, ...item.photos.slice(0, 3).map(photo => photo.image)]} label={item.coverAlt} />
         <p className="kicker">{item.location}{item.mediums.length ? ` · ${item.mediums.join(' / ')}` : ''}</p>
         <h2>{item.title}</h2>
       </a>)}

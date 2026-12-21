@@ -1,0 +1,78 @@
+---
+const title = "Liza Sv Photography";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F7F4EF" />
+    <meta name="description" content="Editorial wedding, elopement, engagement, and film photography by Liza Sv." />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">WEDDINGS · ELOPEMENTS · ENGAGEMENTS</p>
+      <h1>Liza Sv</h1>
+      <p class="subtitle">Digital, 35mm film, and Super 8</p>
+      <p class="status">The new portfolio is on its way.</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(html),
+  :global(body) {
+    min-height: 100%;
+  }
+
+  :global(body) {
+    margin: 0;
+    background: #F7F4EF;
+    color: #1F1C18;
+    font-family: Inter, "Helvetica Neue", sans-serif;
+  }
+
+  main {
+    min-height: 100vh;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .kicker,
+  .status {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 18px 0 8px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(72px, 13vw, 160px);
+    font-weight: 300;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+  }
+
+  .subtitle {
+    margin: 18px 0 32px;
+    color: #6E665D;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(18px, 3vw, 28px);
+  }
+
+  .status {
+    padding-top: 24px;
+    border-top: 1px solid #DDD5C9;
+  }
+</style>

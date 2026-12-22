@@ -123,7 +123,7 @@ function imageSource(image: SanityImage | null | undefined, fallback: ImageSourc
 export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[]; featuredCollections: Collection[]; investmentCollection: Collection | null }> {
   if (!projectId) return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null };
 
-  const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: true });
+  const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: false });
   const builder = createImageUrlBuilder(client);
   try {
     const [siteDocument, collectionDocuments] = await Promise.all([

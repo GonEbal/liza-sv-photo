@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { trackEvent } from '../lib/analytics';
 import type { ImageSource } from '../lib/types';
 
-interface Photo { image:ImageSource; alt:string; caption?:string; layoutHint:'full'|'pair' }
+interface Photo { image:ImageSource; alt:string; caption?:string }
 export default function Lightbox({ photos, slug }:{photos:Photo[];slug:string}) {
   const [index,setIndex] = useState<number|null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +62,7 @@ export default function Lightbox({ photos, slug }:{photos:Photo[];slug:string}) 
   };
 
   return <>
-    <div className="photo-grid">{photos.map((photo,i)=><button className={photo.layoutHint==='full'?'photo-full':'photo-pair'} onClick={()=>openPhoto(i)} key={i} aria-label={`Open ${photo.alt}`}><img src={photo.image.src} srcSet={photo.image.srcSet} sizes={photo.image.sizes} width={photo.image.width} height={photo.image.height} alt={photo.alt} loading="lazy" />{photo.caption&&<span>{photo.caption}</span>}</button>)}</div>
+    <div className="photo-grid">{photos.map((photo,i)=><button className="photo-item" onClick={()=>openPhoto(i)} key={i} aria-label={`Open ${photo.alt}`}><img src={photo.image.src} srcSet={photo.image.srcSet} sizes={photo.image.sizes} width={photo.image.width} height={photo.image.height} alt={photo.alt} loading="lazy" decoding="async" />{photo.caption&&<span>{photo.caption}</span>}</button>)}</div>
     {index!==null&&<div
       className="lightbox"
       ref={dialogRef}

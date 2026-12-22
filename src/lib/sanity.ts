@@ -87,6 +87,8 @@ interface SanityImage {
 interface SanitySiteDocument extends Partial<Omit<SiteSettings, 'heroImage' | 'artistImage'>> {
   heroImage?: SanityImage;
   artistPortrait?: SanityImage;
+  featuredCollections?: Array<{ slug?: string | null }> | null;
+  investmentCollection?: { slug?: string | null } | null;
 }
 
 interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'photos'> {
@@ -116,8 +118,8 @@ function imageSource(image: SanityImage | null | undefined, fallback: ImageSourc
   };
 }
 
-export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[] }> {
-  if (!projectId) return { site: fallbackSite, collections: fallbackCollections };
+export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[]; featuredCollections: Collection[]; investmentCollection: Collection | null }> {
+  if (!projectId) return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null };
 
   const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: true });
   const builder = createImageUrlBuilder(client);
@@ -125,6 +127,8 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
     const [siteDocument, collectionDocuments] = await Promise.all([
       client.fetch<SanitySiteDocument | null>(`*[_type == "siteSettings"][0]{
         siteTitle,heroMediaType,heroVideoUrl,heroKicker,heroHeadline,philosophyHeading,philosophyBody,artistIntro,travelNotes,
+        "featuredCollections":featuredCollections[]->{"slug":slug.current},
+        "investmentCollection":investmentCollection->{"slug":slug.current},
         "heroImage":heroImage{alt,asset->{_id,metadata{dimensions{width,height}}}},
         "artistPortrait":artistPortrait{alt,asset->{_id,metadata{dimensions{width,height}}}}
       }`),
@@ -158,9 +162,18 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
         })
       : fallbackCollections;
 
-    return { site, collections };
+    const collectionsBySlug = new Map(collections.map(collection => [collection.slug, collection]));
+    const featuredCollections = siteDocument?.featuredCollections?.flatMap(({ slug }) => {
+      const collection = slug ? collectionsBySlug.get(slug) : undefined;
+      return collection ? [collection] : [];
+    }) ?? [];
+    const investmentCollection = siteDocument?.investmentCollection?.slug
+      ? collectionsBySlug.get(siteDocument.investmentCollection.slug) ?? null
+      : null;
+
+    return { site, collections, featuredCollections, investmentCollection };
   } catch (error) {
     if (import.meta.env.DEV) console.warn('Sanity content fetch failed; using bundled portfolio defaults.', error);
-    return { site: fallbackSite, collections: fallbackCollections };
+    return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null };
   }
 }

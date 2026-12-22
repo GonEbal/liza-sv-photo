@@ -38,6 +38,39 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## Automatic Sanity deployments
+
+The site is static, so published Sanity changes need a fresh build. The
+`Deploy site` GitHub Actions workflow deploys on pushes to `main` and when it
+receives a Sanity publish event. Draft edits do not trigger a deployment.
+
+### One-time setup
+
+1. In the GitHub repository, add an Actions secret named
+   `CLOUDFLARE_API_TOKEN`. Create a Cloudflare API token with permission to
+   deploy Workers (`Workers Scripts: Edit` and `Account Settings: Read`).
+2. In [Sanity Manage](https://www.sanity.io/manage), open the project's
+   **API → Webhooks** settings and create an enabled webhook with:
+   - **URL:** `https://api.github.com/repos/GonEbal/liza-sv-photo/dispatches`
+   - **Method:** `POST`
+   - **Dataset:** `production`
+   - **Filter:** `_type in ["collection", "siteSettings"]`
+   - **Projection:** `{ "event_type": "sanity-publish" }`
+   - **Drafts and versions:** disabled
+   - **Headers:**
+     - `Accept: application/vnd.github+json`
+     - `Authorization: Bearer <fine-grained GitHub token>`
+     - `X-GitHub-Api-Version: 2022-11-28`
+
+   The GitHub token must be limited to this repository and have **Contents:
+   Read and write** permission so Sanity can dispatch the event. Keep it only
+   in the webhook header; do not share a webhook URL containing the header.
+
+After the workflow is pushed to `main` and both credentials are configured,
+publishing or unpublishing a collection or site settings document triggers a
+build against the `production` Sanity dataset and deploys it to Cloudflare.
+You can also run the workflow manually from the repository's **Actions** tab.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

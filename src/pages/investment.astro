@@ -5,9 +5,10 @@ import Footer from '../components/Footer.astro';
 import PhotoSequence from '../components/PhotoSequence';
 import { getSiteContent } from '../lib/sanity';
 
-const { site, collections } = await getSiteContent();
-const investmentImages = collections[0]
-  ? [collections[0].coverImage, ...collections[0].photos.slice(0, 3).map(photo => photo.image)]
+const { site, collections, investmentCollection } = await getSiteContent();
+const selectedCollection = investmentCollection ?? collections[0];
+const investmentImages = selectedCollection
+  ? [selectedCollection.coverImage, ...selectedCollection.photos.slice(0, 3).map(photo => photo.image)]
   : [site.artistImage];
 ---
 <BaseLayout title="Investment — Liza Sv Photography" description={site.philosophyBody}>
@@ -20,7 +21,7 @@ const investmentImages = collections[0]
     </header>
 
     <section class="investment-intro shell">
-      <PhotoSequence images={investmentImages} label={collections[0]?.coverAlt ?? site.artistImage.alt} client:load />
+      <PhotoSequence images={investmentImages} label={selectedCollection?.coverAlt ?? site.artistImage.alt} client:load />
       <div>
         <p class="kicker">A thoughtful experience</p>
         <h2>Every session is thoughtfully tailored to you.</h2>

@@ -6,10 +6,11 @@ import PageAnalytics from '../components/PageAnalytics';
 import PhotoSequence from '../components/PhotoSequence';
 import { getSiteContent } from '../lib/sanity';
 
-const { site, collections } = await getSiteContent();
+const { site, collections, featuredCollections } = await getSiteContent();
+const homepageCollections = featuredCollections.length ? featuredCollections : collections;
 const heroImages = [
   site.heroImage,
-  ...collections.slice(0, 3).flatMap(collection => [collection.coverImage, ...collection.photos.slice(0, 1).map(photo => photo.image)])
+  ...homepageCollections.slice(0, 3).flatMap(collection => [collection.coverImage, ...collection.photos.slice(0, 1).map(photo => photo.image)])
 ];
 ---
 
@@ -35,7 +36,7 @@ const heroImages = [
 
     <section class="stories shell">
       <div class="section-heading"><p class="kicker">Selected stories</p><a href="/work">View all work</a></div>
-      {collections.slice(0, 4).map((collection, index) => (
+      {homepageCollections.slice(0, 4).map((collection, index) => (
         <article class:list={['story', index % 2 === 1 && 'story--reverse']}>
           <a class="story-image" href={`/collections/${collection.slug}`}><img src={collection.coverImage} alt={collection.coverAlt} loading={index === 0 ? 'eager' : 'lazy'} /></a>
           <div class="story-copy">

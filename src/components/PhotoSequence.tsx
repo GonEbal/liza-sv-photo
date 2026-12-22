@@ -7,6 +7,7 @@ export default function PhotoSequence({ images, label, className = '', sizes }: 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [userStartedPlayback, setUserStartedPlayback] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const uniqueImages = images.filter((image, index, all) => all.findIndex(candidate => candidate.src === image.src) === index);
   const shouldPlay = !isPaused && (!prefersReducedMotion || userStartedPlayback);
 
   useEffect(() => {
@@ -19,18 +20,18 @@ export default function PhotoSequence({ images, label, className = '', sizes }: 
   }, []);
 
   useEffect(() => {
-    if (images.length < 2 || !shouldPlay) return;
+    if (uniqueImages.length < 2 || !shouldPlay) return;
     const timer = window.setInterval(() => {
-      setSlide(state => ({ active: (state.active + 1) % images.length, previous: state.active }));
+      setSlide(state => ({ active: (state.active + 1) % uniqueImages.length, previous: state.active }));
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [images.length, shouldPlay]);
+  }, [uniqueImages.length, shouldPlay]);
 
-  if (images.length === 0) return null;
+  if (uniqueImages.length === 0) return null;
 
-  const currentIndex = slide.active % images.length;
-  const previousIndex = slide.previous === null ? null : slide.previous % images.length;
-  const nextIndex = (currentIndex + 1) % images.length;
+  const currentIndex = slide.active % uniqueImages.length;
+  const previousIndex = slide.previous === null ? null : slide.previous % uniqueImages.length;
+  const nextIndex = (currentIndex + 1) % uniqueImages.length;
   const candidates = [previousIndex, currentIndex, nextIndex].filter((index): index is number => index !== null);
   const renderedSlides = candidates.filter((index, position) => candidates.indexOf(index) === position);
 
@@ -38,7 +39,7 @@ export default function PhotoSequence({ images, label, className = '', sizes }: 
     <div className={`photo-sequence ${className}`} data-hydrated={hydrated ? 'true' : 'false'}>
       <div className="photo-sequence__viewport" role="img" aria-label={label}>
         {renderedSlides.map(index => {
-          const image = images[index];
+          const image = uniqueImages[index];
           return (
             <img
               className={`photo-sequence__image${index === currentIndex ? ' is-active' : ''}`}
@@ -57,7 +58,7 @@ export default function PhotoSequence({ images, label, className = '', sizes }: 
           );
         })}
       </div>
-      {images.length > 1 && (
+      {uniqueImages.length > 1 && (
         <button
           type="button"
           className="photo-sequence__control"

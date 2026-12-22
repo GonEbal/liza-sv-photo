@@ -87,7 +87,7 @@ interface SanityImage {
 interface SanitySiteDocument extends Partial<Omit<SiteSettings, 'heroImage' | 'artistImage'>> {
   heroImage?: SanityImage;
   artistPortrait?: SanityImage;
-  featuredCollections?: Array<{ slug?: string | null }> | null;
+  featuredCollections?: Array<{ slug?: string | null } | null> | null;
   investmentCollection?: { slug?: string | null } | null;
 }
 
@@ -167,7 +167,8 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
       : fallbackCollections;
 
     const collectionsBySlug = new Map(collections.map(collection => [collection.slug, collection]));
-    const featuredCollections = siteDocument?.featuredCollections?.flatMap(({ slug }) => {
+    const featuredCollections = siteDocument?.featuredCollections?.flatMap(reference => {
+      const slug = reference?.slug;
       const collection = slug ? collectionsBySlug.get(slug) : undefined;
       return collection ? [collection] : [];
     }) ?? [];

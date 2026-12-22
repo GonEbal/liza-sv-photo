@@ -46,9 +46,11 @@ receives a Sanity publish event. Draft edits do not trigger a deployment.
 
 ### One-time setup
 
-1. In the GitHub repository, add an Actions secret named
-   `CLOUDFLARE_API_TOKEN`. Create a Cloudflare API token with permission to
-   deploy Workers (`Workers Scripts: Edit` and `Account Settings: Read`).
+1. In the GitHub repository, add Actions secrets named
+   `CLOUDFLARE_API_TOKEN` and `PUBLIC_CF_ANALYTICS_TOKEN`. Create a
+   Cloudflare API token with permission to deploy Workers (`Workers Scripts:
+   Edit` and `Account Settings: Read`), and use your Cloudflare Web Analytics
+   site token for `PUBLIC_CF_ANALYTICS_TOKEN`.
 2. In [Sanity Manage](https://www.sanity.io/manage), open the project's
    **API → Webhooks** settings and create an enabled webhook with:
    - **URL:** `https://api.github.com/repos/GonEbal/liza-sv-photo/dispatches`

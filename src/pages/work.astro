@@ -10,7 +10,7 @@ const { site, collections } = await getSiteContent();
   <Header />
   <main class="shell">
     <header class="page-head"><p class="kicker">Portfolio</p><h1>Documentary &amp; editorial photography.</h1><p class="page-intro">{site.artistIntro}</p></header>
-    <PortfolioGrid items={collections} client:load />
+    <PortfolioGrid items={collections} />
   </main>
   <Footer />
 </BaseLayout>

@@ -91,10 +91,12 @@ interface SanitySiteDocument extends Partial<Omit<SiteSettings, 'heroImage' | 'a
   investmentCollection?: { slug?: string | null } | null;
 }
 
-interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'photos'> {
+interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'photos' | 'mediums' | 'storyIntro'> {
   coverImage?: SanityImage;
   coverAlt?: string;
-  photos?: Array<Omit<Collection['photos'][number], 'image'> & { image?: SanityImage }>;
+  mediums?: Collection['mediums'] | null;
+  storyIntro?: string | null;
+  photos?: Array<Omit<Collection['photos'][number], 'image'> & { image?: SanityImage }> | null;
 }
 
 function imageSource(image: SanityImage | null | undefined, fallback: ImageSource, builder: ReturnType<typeof createImageUrlBuilder> | null): ImageSource {
@@ -147,17 +149,19 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
       artistImage: imageSource(siteDocument.artistPortrait, fallbackSite.artistImage, builder)
     } : fallbackSite;
 
-    const collections: Collection[] =     collectionDocuments?.length
-    ? collectionDocuments.map(collection => {
+    const collections: Collection[] = collectionDocuments?.length
+      ? collectionDocuments.map(collection => {
           const fallback = fallbackCollections[0];
           return {
-            ...collection,
-            coverImage: imageSource(collection.coverImage, fallback.coverImage, builder),
+          ...collection,
+          coverImage: imageSource(collection.coverImage, fallback.coverImage, builder),
           coverAlt: collection.coverAlt || collection.coverImage?.alt || fallback.coverAlt,
+          mediums: collection.mediums ?? [],
+          storyIntro: collection.storyIntro ?? '',
           photos: collection.photos?.map((photo, photoIndex) => ({
-              ...photo,
-              image: imageSource(photo.image, fallback.photos[photoIndex % fallback.photos.length].image, builder)
-            })) ?? []
+            ...photo,
+            image: imageSource(photo.image, fallback.photos[photoIndex % fallback.photos.length].image, builder)
+          })) ?? []
           };
         })
       : fallbackCollections;

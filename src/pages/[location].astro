@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+export function getStaticPaths() {
+  const locations = {
+    'sf-city-hall': 'San Francisco City Hall',
+    'marin-civic-center': 'Marin County Civic Center'
+  };
+  return Object.entries(locations).map(([slug, name]) => ({
+    params: { location: slug },
+    props: { name }
+  }));
+}
+
+const { name } = Astro.props;
+---
+<BaseLayout title={`${name} Photography — Liza Sv Photography`}>
+  <Header />
+  <main class="shell location-page">
+    <p class="kicker">Photoshoots at</p>
+    <h1>{name}</h1>
+    <p>Photographs and session details for this location are coming soon.</p>
+    <a class="text-link" href="/contact">Inquire about a session</a>
+  </main>
+  <Footer />
+</BaseLayout>
+<style>
+  .location-page{min-height:60vh;padding-block:clamp(100px,18vw,220px);text-align:center}
+  .location-page h1{margin:0 auto;font-size:clamp(58px,10vw,128px);line-height:.9}
+  .location-page>p:not(.kicker){margin:28px auto 0;color:var(--secondary)}
+  .location-page .text-link{margin-top:22px}
+  .location-page h1{font-size:clamp(40px,5.3vw,67px);line-height:1.12}
+</style>

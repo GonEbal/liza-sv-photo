@@ -2,67 +2,182 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import PhotoSequence from '../components/PhotoSequence';
 import { getSiteContent } from '../lib/sanity';
 
 const { site, collections, investmentCollection } = await getSiteContent();
 const selectedCollection = investmentCollection ?? collections[0];
-const investmentImages = selectedCollection
-  ? [selectedCollection.coverImage, ...selectedCollection.photos.slice(0, 3).map(photo => photo.image)]
-  : [site.artistImage];
+const images = [
+  ...(selectedCollection ? [selectedCollection.coverImage, ...selectedCollection.photos.map(photo => photo.image)] : []),
+  ...collections.flatMap(collection => [collection.coverImage, ...collection.photos.map(photo => photo.image)]),
+  site.heroImage,
+  site.artistImage
+].filter((image, index, all) => all.findIndex(candidate => candidate.src === image.src) === index);
+const imageAt = (index: number) => images[index % images.length];
+const offerings = [
+  {
+    title: 'Weddings & destinations',
+    description: 'From the key moments to a full day captured, your celebration is documented with your story and your vision in mind.'
+  },
+  {
+    title: 'City Hall & elopements',
+    description: 'For City Hall ceremonies and intimate elopements in a place that feels meaningful to you.'
+  },
+  {
+    title: 'Engagements & portraits',
+    description: 'For engagements, maternity, anniversaries, family, and the everyday memories you want to hold onto.'
+  }
+];
 ---
 <BaseLayout title="Investment — Liza Sv Photography" description={site.philosophyBody}>
   <Header />
   <main>
-    <header class="investment-head shell">
-      <p class="kicker">Investment</p>
-      <h1>{site.philosophyHeading}</h1>
-      <p>{site.philosophyBody}</p>
+    <header class="investment-title shell">
+      <div class="title-copy">
+        <p class="kicker">The experience &amp; investment</p>
+        <h1>For stories <span>that feel</span> like you.</h1>
+      </div>
+      <div class="hero-photo">
+        <img src={imageAt(0).src} srcset={imageAt(0).srcSet} sizes="(max-width: 760px) 65vw, 35vw" width={imageAt(0).width} height={imageAt(0).height} alt={imageAt(0).alt} fetchpriority="high" />
+      </div>
+      <div class="hero-detail">
+        <img src={imageAt(1).src} srcset={imageAt(1).srcSet} sizes="(max-width: 760px) 37vw, 20vw" width={imageAt(1).width} height={imageAt(1).height} alt={imageAt(1).alt} />
+      </div>
     </header>
 
-    <section class="investment-intro shell">
-      <PhotoSequence images={investmentImages} label={selectedCollection?.coverAlt ?? site.artistImage.alt} client:load />
-      <div>
-        <p class="kicker">A thoughtful experience</p>
-        <h2>Every session is thoughtfully tailored to you.</h2>
+    <section class="experience shell">
+      <div class="section-label"><p class="kicker">A thoughtful experience</p><h2>{site.philosophyHeading}</h2></div>
+      <div class="experience-copy">
+        <p>{site.philosophyBody}</p>
         <p>{site.artistIntro}</p>
-        <a class="text-link" href="/contact">Tell me about your story</a>
+        <a class="outline-link" href="/contact">Get in touch</a>
       </div>
     </section>
 
     <section class="offerings shell">
-      <p class="kicker">Available for</p>
-      <div class="offering-grid">
-        <article><span>01</span><h2>Engagements &amp; portraits</h2><p>Engagement, anniversary, maternity, family, and everyday memories together.</p></article>
-        <article><span>02</span><h2>City Hall &amp; elopements</h2><p>City Hall ceremonies and intimate elopements in a meaningful place.</p></article>
-        <article><span>03</span><h2>Weddings &amp; destinations</h2><p>From the key moments to a full day captured.</p></article>
+      <div class="offerings-heading">
+        <p class="kicker">For your story</p>
+        <h2>The <span class="script-accent">investment</span></h2>
+        <p>Every celebration is different. Reach out for collection details and availability.</p>
+      </div>
+      {offerings.map((offering, index) => {
+        const image = imageAt(index + 1);
+        return <article class:list={['offering', { 'offering-reverse': index % 2 === 1 }]}>
+          <div class="offering-image">
+            <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 45vw" width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
+          </div>
+          <div class="offering-copy">
+            <p class="kicker">0{index + 1} / Photography</p>
+            <h3>{offering.title}</h3>
+            <p>{offering.description}</p>
+            <p class="film-included">Film photography is included in every package.</p>
+            <p class="availability">Inquire for collection details and pricing</p>
+            <a class="outline-link" href="/contact">Inquire now</a>
+          </div>
+        </article>;
+      })}
+    </section>
+
+    <section class="process shell">
+      <div class="process-heading">
+        <p class="kicker">What to expect</p>
+        <h2>The <span class="script-accent">process</span></h2>
+      </div>
+      <div class="process-steps">
+        <article><span>I</span><h3>Let's connect</h3><p>Share what you're planning, and we can talk through your vision and the details of your session.</p></article>
+        <article><span>II</span><h3>Your day</h3><p>Whether it's a quiet session or a celebration with loved ones, the focus is on creating images that feel like you.</p></article>
+        <article><span>III</span><h3>Your photographs</h3><p>Afterward, your photographs become a way to return to the moments and people that matter to you.</p></article>
       </div>
     </section>
 
     <section class="formats shell">
-      <p class="kicker">Photography formats</p>
-      <div class="format-grid">
-        <article><h2>Digital</h2><p>Digital photography for engagements, portraits, elopements, and weddings.</p></article>
-        <article><h2>35mm Film</h2><p>Film photography, available for a tactile and timeless record.</p></article>
-        <article><h2>Super 8</h2><p>Super 8 motion picture, available alongside still photography.</p></article>
+      <div><p class="kicker">Photography formats</p><h2>Still &amp; in motion</h2></div>
+      <div class="format-list">
+        <article><h3>Digital</h3><p>Digital photography for engagements, portraits, elopements, and weddings.</p></article>
+        <article><h3>35mm Film</h3><p>Film photography is included in every package for a tactile and timeless record.</p></article>
+        <article><h3>Super 8</h3><p>Super 8 motion picture, available alongside still photography.</p></article>
       </div>
-      <p class="format-note">For collection details and availability, get in touch.</p>
+    </section>
+
+    <section class="faq shell">
+      <div><p class="kicker">A little more information</p><h2>Frequently asked <span class="script-accent">questions</span></h2></div>
+      <div class="faq-list">
+        <details><summary>Is film photography included?</summary><p>Yes, film photography is included in every package.</p></details>
+        <details><summary>Where are you based, and do you travel?</summary><p>I'm based in San Francisco and open to travel. Share your plans when you inquire.</p></details>
+        <details><summary>What kinds of sessions do you photograph?</summary><p>I photograph weddings, City Hall ceremonies, elopements, engagements, maternity, and portraits.</p></details>
+        <details><summary>How can I learn about pricing and availability?</summary><p>Send me a message through the <a href="/contact">inquiry form</a>, and we can discuss the details of your session.</p></details>
+      </div>
     </section>
 
     <section class="investment-cta shell">
       <p class="kicker">Reach out</p>
-      <h2>Tell me about your story.</h2>
-      <a class="text-link" href="/contact">Start an inquiry</a>
+      <h2>Tell me about <span class="script-accent">your story.</span></h2>
+      <p>I'd love to hear what you're dreaming up.</p>
+      <a class="outline-link" href="/contact">Start an inquiry</a>
     </section>
   </main>
   <Footer />
 </BaseLayout>
 
-<style is:global>
-  .investment-head{max-width:1060px;padding:clamp(72px,11vw,148px) 0 88px;text-align:center}.investment-head h1{max-width:900px;margin:0 auto;font-size:clamp(58px,9vw,122px);line-height:.86}.investment-head>p:last-child{max-width:660px;margin:32px auto 0;color:var(--secondary);font-size:18px}
-  .investment-intro{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,8vw,112px);align-items:center;padding-bottom:140px}.investment-intro .photo-sequence{aspect-ratio:4/5}.investment-intro h2{max-width:520px;margin:10px 0 20px;font-size:clamp(44px,6vw,76px);line-height:.92}.investment-intro>div>p:not(.kicker){max-width:480px;color:var(--secondary)}
-  .offerings{padding:48px 0 120px;border-top:1px solid var(--hairline)}.offering-grid,.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.offering-grid article,.format-grid article{border-top:1px solid var(--hairline);padding-top:18px}.offering-grid span{font-size:10px;letter-spacing:.12em;color:var(--secondary)}.offering-grid h2,.format-grid h2{margin:28px 0 12px;font-size:clamp(34px,4vw,52px);line-height:.95}.offering-grid p,.format-grid p{max-width:340px;color:var(--secondary)}
-  .formats{padding-bottom:112px}.format-grid h2{margin-top:18px}.format-note{margin-top:48px;color:var(--secondary);font-family:var(--serif);font-size:clamp(24px,3vw,34px)}
-  .investment-cta{padding:76px 0 144px;border-top:1px solid var(--hairline);text-align:center}.investment-cta h2{max-width:800px;margin:8px auto 20px;font-size:clamp(52px,8vw,100px);line-height:.9}.investment-cta .text-link{margin-top:18px}
-  @media(max-width:760px){.investment-head{padding:72px 0 60px}.investment-head h1{font-size:clamp(54px,13vw,78px)}.investment-head>p:last-child{font-size:16px}.investment-intro{grid-template-columns:1fr;padding-bottom:88px}.offering-grid,.format-grid{grid-template-columns:1fr;gap:40px}.offerings{padding:32px 0 80px}.investment-cta{padding:60px 0 96px}}
+<style>
+  .investment-title{position:relative;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:clamp(30px,5vw,72px);padding-top:clamp(80px,11vw,150px);padding-bottom:clamp(70px,9vw,125px)}
+  .title-copy{position:relative;z-index:1;align-self:start;padding-top:clamp(20px,4vw,55px)}
+  .investment-title h1{max-width:760px;margin:12px 0 0;font-size:clamp(48px,7vw,100px);line-height:1.05;text-transform:uppercase}
+  .investment-title h1 span,.script-accent{color:var(--accent);font-family:var(--script);font-weight:600;text-transform:none}
+  .investment-title h1 span{display:block;font-size:1.12em;line-height:.95}
+  .hero-photo img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+  .hero-detail{position:absolute;left:40%;bottom:3%;width:clamp(130px,19vw,245px);padding:7px;background:var(--canvas);transform:rotate(-4deg)}
+  .hero-detail img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+  .script-accent{font-size:1.25em;line-height:1}
+  .experience{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,10vw,140px);padding-top:clamp(90px,12vw,165px);padding-bottom:clamp(90px,12vw,165px)}
+  .section-label h2,.process h2,.offerings-heading h2,.formats h2,.faq h2,.investment-cta h2{margin:0;font-size:clamp(34px,4.2vw,55px);line-height:1.15}
+  .section-label h2{max-width:500px}
+  .experience-copy{max-width:510px}.experience-copy p:first-child{margin-top:0}
+  .experience-copy p,.offering-copy>p:not(.kicker),.format-list p,.process-steps p{color:var(--secondary)}
+  .outline-link{display:inline-block;margin-top:18px;border:1px solid var(--ink);padding:13px 22px;font:500 11px/1.4 var(--utility);letter-spacing:.06em;text-transform:uppercase;transition:background-color .2s,color .2s}
+  .outline-link:hover{background:var(--ink);color:var(--canvas)}
+  .outline-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .process{border-top:1px solid var(--hairline);padding-top:76px;padding-bottom:clamp(90px,12vw,160px)}
+  .process-heading{text-align:center}
+  .process-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(35px,6vw,90px);margin-top:70px}
+  .process-steps article{border-top:1px solid var(--hairline);padding-top:18px}
+  .process-steps span{font-family:var(--serif);color:var(--accent);font-size:24px}
+  .process-steps h3{margin:24px 0 12px;font-size:clamp(24px,2.4vw,32px);line-height:1.2}
+  .process-steps p{max-width:340px;margin:0}
+  .offerings{border-top:1px solid var(--hairline);padding-top:80px}
+  .offerings-heading{text-align:center;max-width:600px;margin:0 auto 80px}
+  .offerings-heading>p:last-child{margin:20px auto 0;color:var(--secondary)}
+  .offering{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,9vw,130px);align-items:center;margin-bottom:clamp(90px,12vw,160px)}
+  .offering-reverse .offering-image{order:2}
+  .offering-image img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+  .offering-copy{max-width:460px}
+  .offering-copy h3{margin:0 0 26px;font-size:clamp(34px,4.4vw,58px);line-height:1.1}
+  .offering-copy .availability{margin-top:30px;font-style:italic}
+  .formats{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,9vw,130px);border-top:1px solid var(--hairline);padding-top:80px;padding-bottom:120px}
+  .format-list article{border-top:1px solid var(--hairline);padding:22px 0}
+  .format-list h3{margin:0 0 8px;font-size:26px}.format-list p{margin:0}
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,9vw,130px);border-top:1px solid var(--hairline);padding-top:80px;padding-bottom:120px}
+  .faq-list details{border-top:1px solid var(--hairline)}
+  .faq-list details:last-child{border-bottom:1px solid var(--hairline)}
+  .faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;cursor:pointer;font-family:var(--serif);font-size:20px;line-height:1.3;list-style:none}
+  .faq-list summary::-webkit-details-marker{display:none}
+  .faq-list summary::after{content:'+';font-size:24px;font-weight:300;color:var(--accent)}
+  .faq-list details[open] summary::after{content:'−'}
+  .faq-list summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .faq-list p{margin:0 0 24px;color:var(--secondary)}
+  .faq-list p a{border-bottom:1px solid currentColor}
+  .investment-cta{border-top:1px solid var(--hairline);padding-top:90px;padding-bottom:140px;text-align:center}
+  .investment-cta>p:not(.kicker){margin:24px 0 0;color:var(--secondary)}
+  @media(max-width:760px){
+    .investment-title{grid-template-columns:1fr;padding-top:65px;padding-bottom:72px;gap:32px}
+    .title-copy{padding:0}.investment-title h1{font-size:clamp(43px,10vw,76px)}
+    .hero-photo{width:72%;margin-left:auto}.hero-detail{left:0;bottom:2%;width:38%}
+    .experience,.formats,.faq{grid-template-columns:1fr;gap:32px}
+    .experience{padding-top:80px;padding-bottom:80px}
+    .process{padding-top:60px;padding-bottom:85px}.process-steps{grid-template-columns:1fr;gap:32px;margin-top:45px}
+    .process-steps h3{margin-top:12px}.process-steps p{max-width:none}
+    .offerings{padding-top:60px}.offerings-heading{margin-bottom:50px}
+    .offering{grid-template-columns:1fr;gap:32px;margin-bottom:85px}.offering-reverse .offering-image{order:0}
+    .offering-image img{aspect-ratio:4/5}.offering-copy h3{margin-bottom:18px}
+    .formats,.faq{padding-top:60px;padding-bottom:80px}.investment-cta{padding-top:70px;padding-bottom:90px}
+  }
 </style>

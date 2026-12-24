@@ -4,8 +4,82 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import InquiryForm from '../components/InquiryForm';
 import PageAnalytics from '../components/PageAnalytics';
+import { getSiteContent } from '../lib/sanity';
+
+const { site, collections } = await getSiteContent();
+const detailImage = collections.flatMap(collection => collection.photos.map(photo => photo.image))
+  .find(image => image.src !== site.heroImage.src);
 ---
 <BaseLayout title="Inquire — Liza Sv Photography" description="Inquire about availability for your engagement, portrait, elopement, wedding, or destination session.">
-  <Header /><PageAnalytics event="contact_opened" client:load /><main class="contact shell"><div><p class="kicker">Inquire</p><h1>Tell me about your story.</h1><p>Send a message to start planning your session and arrange a free discovery call.</p></div><InquiryForm client:load /></main><Footer />
+  <Header />
+  <PageAnalytics event="contact_opened" client:load />
+  <main>
+    <section class="contact-hero shell">
+      <img class="hero-image" src={site.heroImage.src} srcset={site.heroImage.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 38vw" width={site.heroImage.width} height={site.heroImage.height} alt={site.heroImage.alt} />
+      <div class="hero-copy">
+        {detailImage && <img class="detail-image" src={detailImage.src} srcset={detailImage.srcSet} sizes="(max-width: 760px) 25vw, 150px" width={detailImage.width} height={detailImage.height} alt="" loading="lazy" decoding="async" />}
+        <p class="kicker">Get in touch</p>
+        <h1>Let's <span>tell your story</span></h1>
+        <p class="hero-description">Send a message to start planning your session and arrange a free discovery call. Based in San Francisco and open to travel.</p>
+        <a class="contact-jump" href="#inquiry">Start your inquiry <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="inquiry-section shell" id="inquiry">
+      <div class="inquiry-intro">
+        <p class="kicker">Reach out</p>
+        <h2>Tell me about your plans.</h2>
+        <p>Share the details you have so far, and we can take it from there.</p>
+      </div>
+      <InquiryForm client:load />
+    </section>
+  </main>
+  <Footer />
 </BaseLayout>
-<style is:global>.contact{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(48px,9vw,120px);padding:120px 0}.contact h1{font-size:clamp(56px,7vw,96px);line-height:.88;margin:16px 0 32px}.contact form{display:grid;gap:20px}.contact label{display:grid;gap:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.contact input,.contact textarea{width:100%;border:0;border-bottom:1px solid var(--hairline);background:transparent;border-radius:0;padding:12px 0;font:400 16px var(--sans);color:var(--ink);text-transform:none}.contact textarea{resize:vertical}.contact button{justify-self:start;border:1px solid var(--ink);background:var(--ink);color:var(--canvas);padding:14px 22px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.honeypot{position:absolute!important;left:-10000px!important}.form-status{margin:0;color:var(--secondary)}@media(max-width:760px){.contact{grid-template-columns:1fr;padding:72px 0}}</style>
+
+<style>
+  .contact-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,7vw,100px);align-items:center;padding-top:clamp(72px,10vw,140px);padding-bottom:clamp(90px,11vw,150px)}
+  .hero-image{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+  .hero-copy{position:relative;padding:80px 0 0}
+  .hero-copy .kicker{color:var(--accent)}
+  .hero-copy h1{position:relative;margin:0;font-size:clamp(60px,8vw,108px);line-height:1;font-weight:300}
+  .hero-copy h1 span{display:block;color:var(--accent);font-family:var(--script);font-weight:600;font-size:clamp(64px,7.5vw,100px);line-height:1;letter-spacing:0}
+  .detail-image{position:absolute;top:0;right:4%;width:clamp(90px,12vw,150px);height:auto;aspect-ratio:1;object-fit:cover;border:8px solid white;box-shadow:0 3px 14px rgba(75,73,72,.12);transform:rotate(5deg)}
+  .hero-description{max-width:460px;margin:42px 0 0;font-size:18px}
+  .contact-jump{display:inline-block;margin-top:24px;color:var(--accent);border-bottom:1px solid currentColor;padding-bottom:4px}
+  .inquiry-section{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:clamp(48px,10vw,140px);padding-top:72px;padding-bottom:140px;border-top:1px solid var(--hairline)}
+  .inquiry-intro h2{margin:0;font-size:clamp(32px,3vw,40px);line-height:1.2}
+  .inquiry-intro>p:last-child{max-width:330px;margin-top:24px}
+  @media(max-width:760px){
+    .contact-hero{grid-template-columns:1fr;gap:40px;padding-top:56px;padding-bottom:80px}
+    .hero-copy{order:-1;padding-top:70px}.hero-copy h1{font-size:clamp(54px,12vw,80px)}.hero-copy h1 span{font-size:clamp(52px,11vw,78px)}
+    .detail-image{width:90px;right:0}.hero-description{margin-top:24px}
+    .hero-image{max-height:680px}
+    .inquiry-section{grid-template-columns:1fr;gap:40px;padding-top:56px;padding-bottom:90px}
+  }
+</style>
+<style is:global>
+  .inquiry-form{display:grid;gap:32px;min-width:0}
+  .inquiry-form label,.inquiry-form legend{font-family:var(--sans);font-size:16px;font-weight:300}
+  .inquiry-form label>span,.inquiry-form legend span{color:var(--secondary);font-size:14px}
+  .inquiry-form fieldset{margin:0;padding:0;border:0;min-width:0}
+  .inquiry-form legend{padding:0}
+  .inquiry-form input:not([type="checkbox"]),.inquiry-form textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);padding:12px 0;font:300 16px/1.6 var(--sans)}
+  .inquiry-form input:not([type="checkbox"]){min-height:44px}
+  .inquiry-form textarea{resize:vertical}
+  .inquiry-form input:focus-visible,.inquiry-form textarea:focus-visible,.inquiry-form button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .name-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+  .name-fields label{font-size:14px}
+  .services-group p{margin:8px 0 12px;color:var(--secondary);font-size:14px}
+  .service-options{display:flex;flex-wrap:wrap;gap:9px}
+  .inquiry-form .service-option{position:relative;cursor:pointer}
+  .service-option input{position:absolute;width:1px;height:1px;opacity:0}
+  .inquiry-form .service-option>span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--ink);color:var(--ink);font-size:16px;transition:background-color .2s,color .2s,border-color .2s}
+  .service-option input:checked+span{border-color:var(--accent);background:var(--accent);color:var(--canvas)}
+  .service-option input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+  .other-service:not([hidden]){display:block;margin-top:18px}
+  .inquiry-form .honeypot{position:absolute!important;left:-10000px!important}
+  .inquiry-form button{justify-self:start;min-height:48px;border:1px solid var(--accent);background:var(--accent);color:var(--canvas);padding:14px 28px;font:500 12px/1.4 var(--utility);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .inquiry-form button:disabled{opacity:.6;cursor:wait}
+  .inquiry-form .form-status{margin:0;color:var(--secondary)}
+  @media(max-width:400px){.name-fields{gap:12px}}
+</style>

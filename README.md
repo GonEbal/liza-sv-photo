@@ -73,6 +73,27 @@ publishing or unpublishing a collection or site settings document triggers a
 build against the `production` Sanity dataset and deploys it to Cloudflare.
 You can also run the workflow manually from the repository's **Actions** tab.
 
+## Instagram feed
+
+The shared footer loads recent posts through the Cloudflare Worker using the
+[Instagram API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started).
+It requires an Instagram professional account and a Meta Business app with
+`instagram_business_basic` access. In the Meta app dashboard, connect
+`@lizasvphoto`, generate an Instagram user access token, and obtain its
+Instagram user ID as described in Meta's guide.
+
+Store both values as Cloudflare Worker secrets, not in this repository or chat:
+
+```sh
+npx wrangler secret put INSTAGRAM_ACCESS_TOKEN
+npx wrangler secret put INSTAGRAM_USER_ID
+```
+
+Meta dashboard tokens expire after 60 days; renew or replace the token before
+expiry and update the Worker secret. The feed shows a link to Instagram if it
+is unconfigured or unavailable. Astro's local dev server does not run the
+Worker endpoint, so live posts require a configured Worker.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

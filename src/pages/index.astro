@@ -20,7 +20,7 @@ const galleryImages = homepageCollections.flatMap(collection => [
 
 <BaseLayout title="Liza Sv Photography" description={site.philosophyBody}>
   <PageAnalytics event="home_viewed" client:load />
-  <Header home />
+  <Header />
   <main>
     <section class="hero" aria-label="Featured photography">
       {site.heroMediaType === 'video' && site.heroVideoUrl

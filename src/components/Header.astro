@@ -7,25 +7,12 @@ const links = [
   { label: 'Marin Civic Center', href: '/marin-civic-center' },
   { label: 'Reach Out', href: '/contact' }
 ];
-interface Props { home?: boolean }
-const { home = false } = Astro.props;
 ---
-<header class:list={[home && 'home-header']}>
+<header>
   <a class="wordmark" href="/" aria-label="Elizabeth Sv Photography home">Elizabeth Sv Photography</a>
-  {home ? (
-    <>
-      <nav class="desktop-nav desktop-nav--left" aria-label="Main navigation">
-        {links.slice(0, 3).map(link => <a href={link.href}>{link.label}</a>)}
-      </nav>
-      <nav class="desktop-nav desktop-nav--right" aria-label="Location and contact navigation">
-        {links.slice(3).map(link => <a href={link.href}>{link.label}</a>)}
-      </nav>
-    </>
-  ) : (
-    <nav class="desktop-nav" aria-label="Main navigation">
-      {links.map(link => <a href={link.href}>{link.label}</a>)}
-    </nav>
-  )}
+  <nav class="desktop-nav" aria-label="Main navigation">
+    {links.map(link => <a href={link.href}>{link.label}</a>)}
+  </nav>
   <details class="mobile-menu">
     <summary aria-label="Toggle navigation">
       <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -72,13 +59,6 @@ const { home = false } = Astro.props;
   nav{display:flex;gap:clamp(14px,2.2vw,32px)}
   nav a{font-size:16px;font-weight:300;line-height:1.6;color:var(--secondary);transition:opacity .2s;white-space:nowrap}
   nav a:hover{opacity:.55}
-  @media(min-width:1101px){
-    .home-header{height:160px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px}
-    .home-header .desktop-nav{gap:clamp(12px,1.3vw,20px)}
-    .home-header .wordmark{grid-column:2;grid-row:1}
-    .home-header .desktop-nav--left{grid-column:1;grid-row:1;justify-self:start}
-    .home-header .desktop-nav--right{grid-column:3;grid-row:1;justify-self:end}
-  }
   .mobile-menu{display:none}
   .mobile-menu summary{list-style:none;cursor:pointer;padding:10px}
   .mobile-menu summary::-webkit-details-marker{display:none}

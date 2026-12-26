@@ -1,0 +1,26 @@
+---
+import type { Collection } from '../lib/types';
+
+interface Props { items: Collection[] }
+const { items } = Astro.props;
+---
+
+<div class="work-grid">
+  {items.map((item, index) => (
+    <a class="work-card" href={`/collections/${item.slug}`} aria-label={`View ${item.title} photo gallery`}>
+      <img
+        class="work-card__image"
+        src={item.coverImage.src}
+        srcset={item.coverImage.srcSet}
+        sizes="(max-width: 760px) calc(50vw - 24px), (max-width: 1600px) 24vw, 384px"
+        width={item.coverImage.width}
+        height={item.coverImage.height}
+        alt={item.coverAlt}
+        loading={index === 0 ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      <h2>{item.title}</h2>
+      <p class="kicker">{item.location}{item.mediums.length ? ` · ${item.mediums.join(' / ')}` : ''}</p>
+    </a>
+  ))}
+</div>

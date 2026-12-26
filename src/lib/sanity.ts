@@ -19,7 +19,7 @@ const localDimensions: Record<string, { width: number; height: number }> = {
 
 const localImage = (name: string, alt: string): ImageSource => {
   const { width, height } = localDimensions[name];
-  const sizes = [640, 1024, width].filter((candidate, index, values) => candidate <= width && values.indexOf(candidate) === index);
+  const sizes = [360, 480, 640, 1024, width].filter((candidate, index, values) => candidate <= width && values.indexOf(candidate) === index);
   return {
     src: `/defaults/${name}.webp`,
     srcSet: sizes.map(candidate => `/defaults/${name}${candidate === width ? '' : `-${candidate}`}.webp ${candidate}w`).join(', '),
@@ -107,7 +107,7 @@ function imageSource(image: SanityImage | null | undefined, fallback: ImageSourc
   const width = dimensions?.width ?? 1600;
   const height = dimensions?.height ?? 2400;
   const source = { _type: 'image' as const, asset: { _ref: asset._id } };
-  const widths = [640, 960, 1280, 1600].filter(candidate => candidate < width).concat(width);
+  const widths = [360, 480, 640, 960, 1280, 1600].filter(candidate => candidate < width).concat(width);
   const url = (candidate: number) => builder.image(source).width(candidate).auto('format').url();
 
   return {

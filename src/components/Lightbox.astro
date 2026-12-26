@@ -1,0 +1,165 @@
+---
+import type { ImageSource } from '../lib/types';
+
+const gallerySizes = '(max-width: 760px) calc(50vw - 22px), (max-width: 1328px) 33vw, 416px';
+
+interface Photo { image: ImageSource; alt: string; caption?: string }
+interface Props { photos: Photo[]; slug: string }
+const { photos, slug } = Astro.props;
+const firstPhoto = photos[0];
+---
+
+<div data-lightbox-root data-slug={slug}>
+  <div class="photo-grid">
+    {photos.map((photo, i) => (
+      <button
+        class="photo-item"
+        type="button"
+        aria-label={`Open ${photo.alt}`}
+        data-photo-index={i}
+        data-photo-src={photo.image.src}
+        data-photo-srcset={photo.image.srcSet}
+        data-photo-width={photo.image.width}
+        data-photo-height={photo.image.height}
+        data-photo-alt={photo.alt}
+      >
+        <img
+          src={photo.image.src}
+          srcset={photo.image.srcSet}
+          sizes={gallerySizes}
+          width={photo.image.width}
+          height={photo.image.height}
+          alt={photo.alt}
+          loading="lazy"
+          decoding="async"
+        />
+        {photo.caption && <span>{photo.caption}</span>}
+      </button>
+    ))}
+  </div>
+  {firstPhoto && (
+    <div class="lightbox" role="dialog" aria-modal="true" aria-label={firstPhoto.alt} hidden>
+      <button class="lightbox-close" type="button" aria-label="Close">Close</button>
+      {photos.length > 1 && <button class="lightbox-prev" type="button" aria-label="Previous photo">←</button>}
+      <img
+        class="lightbox-image"
+        sizes="90vw"
+        width={firstPhoto.image.width}
+        height={firstPhoto.image.height}
+        alt=""
+      />
+      {photos.length > 1 && <button class="lightbox-next" type="button" aria-label="Next photo">→</button>}
+    </div>
+  )}
+</div>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  document.querySelectorAll<HTMLElement>('[data-lightbox-root]').forEach(root => {
+    const slug = root.dataset.slug ?? '';
+    const triggers = [...root.querySelectorAll<HTMLButtonElement>('.photo-item')];
+    const dialog = root.querySelector<HTMLElement>('.lightbox');
+    const image = root.querySelector<HTMLImageElement>('.lightbox-image');
+    const closeButton = root.querySelector<HTMLButtonElement>('.lightbox-close');
+    const previousButton = root.querySelector<HTMLButtonElement>('.lightbox-prev');
+    const nextButton = root.querySelector<HTMLButtonElement>('.lightbox-next');
+    if (!dialog || !image || triggers.length === 0) return;
+
+    let index: number | null = null;
+    let previousFocus: HTMLElement | null = null;
+    let previousOverflow = '';
+    let touchStart: { x: number; y: number } | null = null;
+
+    const show = (nextIndex: number) => {
+      index = (nextIndex + triggers.length) % triggers.length;
+      const trigger = triggers[index];
+      if (trigger.dataset.photoSrcset) image.srcset = trigger.dataset.photoSrcset;
+      else image.removeAttribute('srcset');
+      image.src = trigger.dataset.photoSrc ?? '';
+      image.width = Number(trigger.dataset.photoWidth) || 0;
+      image.height = Number(trigger.dataset.photoHeight) || 0;
+      image.alt = trigger.dataset.photoAlt ?? '';
+      dialog.setAttribute('aria-label', image.alt);
+    };
+
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+      if (index === null) return;
+      if (event.key === 'ArrowLeft') {
+        step(-1);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        step(1);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled])')];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+
+    const open = (photoIndex: number) => {
+      previousFocus = triggers[photoIndex];
+      trackEvent({ name: 'photo_expanded', props: { slug, index: photoIndex } });
+      show(photoIndex);
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      dialog.hidden = false;
+      document.addEventListener('keydown', onKeydown);
+      closeButton?.focus();
+    };
+
+    const close = () => {
+      if (index === null) return;
+      index = null;
+      dialog.hidden = true;
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeydown);
+      touchStart = null;
+      previousFocus?.focus();
+      previousFocus = null;
+    };
+
+    const step = (delta: number) => {
+      if (index === null) return;
+      show(index + delta);
+    };
+
+    triggers.forEach((trigger, photoIndex) => {
+      trigger.addEventListener('click', () => open(photoIndex));
+    });
+    closeButton?.addEventListener('click', close);
+    previousButton?.addEventListener('click', () => step(-1));
+    nextButton?.addEventListener('click', () => step(1));
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) close();
+    });
+    dialog.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      touchStart = { x: touch.clientX, y: touch.clientY };
+    });
+    dialog.addEventListener('touchend', event => {
+      const start = touchStart;
+      touchStart = null;
+      if (!start) return;
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - start.x;
+      const deltaY = touch.clientY - start.y;
+      if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) step(deltaX < 0 ? 1 : -1);
+    });
+  });
+</script>

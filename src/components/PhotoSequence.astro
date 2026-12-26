@@ -1,0 +1,123 @@
+---
+import type { ImageSource } from '../lib/types';
+
+interface Props {
+  images: ImageSource[];
+  label: string;
+  className?: string;
+  sizes?: string;
+}
+
+const { images, label, className = '', sizes } = Astro.props;
+const uniqueImages = images.filter((image, index, all) => all.findIndex(candidate => candidate.src === image.src) === index);
+---
+
+{uniqueImages.length > 0 && (
+  <div class:list={['photo-sequence', className]} data-photo-sequence data-hydrated="false">
+    <div class="photo-sequence__viewport" role="img" aria-label={label}>
+      {uniqueImages.map((image, index) => (
+        <img
+          class:list={['photo-sequence__image', { 'is-active': index === 0 }]}
+          src={index === 0 ? image.src : undefined}
+          srcset={index === 0 ? image.srcSet : undefined}
+          data-src={index > 0 ? image.src : undefined}
+          data-srcset={index > 0 ? image.srcSet : undefined}
+          sizes={sizes ?? image.sizes}
+          width={image.width}
+          height={image.height}
+          alt=""
+          aria-hidden="true"
+          loading={index === 0 ? 'eager' : 'lazy'}
+          fetchpriority={index === 0 ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ))}
+    </div>
+    {uniqueImages.length > 1 && (
+      <button type="button" class="photo-sequence__control" aria-label="Pause slideshow" hidden>Pause</button>
+    )}
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-photo-sequence]').forEach(sequence => {
+    const images = [...sequence.querySelectorAll<HTMLImageElement>('.photo-sequence__image')];
+    const control = sequence.querySelector<HTMLButtonElement>('.photo-sequence__control');
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = 0;
+    let loaded = 0;
+    let paused = false;
+    let userStartedPlayback = false;
+    let reducedMotion = media.matches;
+    let timer: number | undefined;
+
+    const shouldPlay = () => !paused && (!reducedMotion || userStartedPlayback);
+
+    const loadImage = (index: number) => {
+      const image = images[index];
+      if (!image || index <= loaded) return;
+      if (image.dataset.src) image.src = image.dataset.src;
+      if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+      loaded = Math.max(loaded, index);
+    };
+
+    const updateControl = () => {
+      if (!control) return;
+      const playing = shouldPlay();
+      control.textContent = playing ? 'Pause' : 'Play';
+      control.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+    };
+
+    const stop = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const advance = () => {
+      const next = (current + 1) % images.length;
+      loadImage(next);
+      images[current]?.classList.remove('is-active');
+      images[next]?.classList.add('is-active');
+      current = next;
+      loadImage((current + 1) % images.length);
+    };
+
+    const start = () => {
+      if (images.length < 2 || !shouldPlay()) return;
+      loadImage((current + 1) % images.length);
+      if (timer !== undefined) return;
+      timer = window.setInterval(advance, 5200);
+    };
+
+    const syncPlayback = () => {
+      if (shouldPlay()) start();
+      else stop();
+      updateControl();
+    };
+
+    sequence.dataset.hydrated = 'true';
+    if (control) control.hidden = false;
+
+    if (images.length > 1) {
+      control?.addEventListener('click', () => {
+        if (shouldPlay()) {
+          paused = true;
+          userStartedPlayback = false;
+        } else {
+          paused = false;
+          userStartedPlayback = true;
+        }
+        syncPlayback();
+      });
+      media.addEventListener('change', event => {
+        reducedMotion = event.matches;
+        syncPlayback();
+      });
+    }
+
+    syncPlayback();
+  });
+</script>

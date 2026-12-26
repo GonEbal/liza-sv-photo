@@ -1,0 +1,19 @@
+---
+type PageEvent = 'home_viewed' | 'collection_opened' | 'contact_opened';
+interface Props { event: PageEvent; slug?: string }
+const { event, slug } = Astro.props;
+---
+<span hidden data-page-analytics={event} data-slug={slug}></span>
+<script>
+  import { trackEvent } from '../lib/analytics';
+
+  document.querySelectorAll<HTMLElement>('[data-page-analytics]').forEach(element => {
+    const event = element.dataset.pageAnalytics;
+    if (event === 'collection_opened') {
+      const slug = element.dataset.slug;
+      if (slug) trackEvent({ name: event, props: { slug } });
+      return;
+    }
+    if (event === 'home_viewed' || event === 'contact_opened') trackEvent({ name: event });
+  });
+</script>

@@ -133,7 +133,7 @@ const offerings = [
   .section-label h2{max-width:500px}
   .experience-copy{max-width:510px}.experience-copy p:first-child{margin-top:0}
   .experience-copy p,.offering-copy>p:not(.kicker),.format-list p,.process-steps p{color:var(--secondary)}
-  .outline-link{display:inline-block;margin-top:18px;border:1px solid var(--ink);padding:13px 22px;font:500 11px/1.4 var(--utility);letter-spacing:.06em;text-transform:uppercase;transition:background-color .2s,color .2s}
+  .outline-link{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;border:1px solid var(--ink);padding:13px 22px;font:500 11px/1.4 var(--utility);letter-spacing:.06em;text-transform:uppercase;transition:background-color .2s,color .2s}
   .outline-link:hover{background:var(--ink);color:var(--canvas)}
   .outline-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .process{border-top:1px solid var(--hairline);padding-top:76px;padding-bottom:clamp(90px,12vw,160px)}
@@ -164,7 +164,8 @@ const offerings = [
   .faq-list details[open] summary::after{content:'−'}
   .faq-list summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .faq-list p{margin:0 0 24px;color:var(--secondary)}
-  .faq-list p a{border-bottom:1px solid currentColor}
+  .faq-list p a{display:inline-block;min-height:44px;padding-block:10px;margin-block:-10px;text-decoration:underline;text-underline-offset:4px}
+  .faq-list p a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .investment-cta{border-top:1px solid var(--hairline);padding-top:90px;padding-bottom:140px;text-align:center}
   .investment-cta>p:not(.kicker){margin:24px 0 0;color:var(--secondary)}
   @media(max-width:760px){
@@ -172,12 +173,12 @@ const offerings = [
     .title-copy{padding:0}.investment-title h1{font-size:clamp(43px,10vw,76px)}
     .hero-photo{width:72%;margin-left:auto}.hero-detail{left:0;bottom:2%;width:38%}
     .experience,.formats,.faq{grid-template-columns:1fr;gap:32px}
-    .experience{padding-top:80px;padding-bottom:80px}
-    .process{padding-top:60px;padding-bottom:85px}.process-steps{grid-template-columns:1fr;gap:32px;margin-top:45px}
+    .experience{padding-top:64px;padding-bottom:64px}
+    .process{padding-top:56px;padding-bottom:64px}.process-steps{grid-template-columns:1fr;gap:28px;margin-top:40px}
     .process-steps h3{margin-top:12px}.process-steps p{max-width:none}
-    .offerings{padding-top:60px}.offerings-heading{margin-bottom:50px}
-    .offering{grid-template-columns:1fr;gap:32px;margin-bottom:85px}.offering-reverse .offering-image{order:0}
+    .offerings{padding-top:56px}.offerings-heading{margin-bottom:40px}
+    .offering{grid-template-columns:1fr;gap:28px;margin-bottom:64px}.offering-reverse .offering-image{order:0}
     .offering-image img{aspect-ratio:4/5}.offering-copy h3{margin-bottom:18px}
-    .formats,.faq{padding-top:60px;padding-bottom:80px}.investment-cta{padding-top:70px;padding-bottom:90px}
+    .formats,.faq{padding-top:56px;padding-bottom:64px}.investment-cta{padding-top:64px;padding-bottom:80px}
   }
 </style>

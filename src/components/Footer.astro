@@ -1,7 +1,7 @@
 <section class="instagram-strip" aria-labelledby="instagram-heading">
   <div class="instagram-heading">
     <div><p>Follow along</p><h2 id="instagram-heading">On Instagram</h2></div>
-    <a href="https://www.instagram.com/lizasvphoto/" target="_blank" rel="noreferrer">@lizasvphoto ↗</a>
+    <a href="https://www.instagram.com/lizasvphoto/" target="_blank" rel="noreferrer"><span>@lizasvphoto ↗</span></a>
   </div>
   <div class="instagram-posts" id="instagram-posts"></div>
   <p class="instagram-status" id="instagram-status" role="status"></p>
@@ -44,11 +44,12 @@
   }
 </script>
 <style>
-  .instagram-strip{padding:80px 48px 56px;border-top:1px solid var(--hairline)}
+  .instagram-strip{padding:80px calc(48px + env(safe-area-inset-right)) 56px calc(48px + env(safe-area-inset-left));border-top:1px solid var(--hairline)}
   .instagram-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
   .instagram-heading p{margin:0 0 3px;color:var(--secondary);font-style:italic}
   .instagram-heading h2{margin:0;font-size:clamp(30px,3vw,40px);line-height:1.2}
-  .instagram-heading>a{color:var(--accent);border-bottom:1px solid currentColor}
+  .instagram-heading>a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+  .instagram-heading>a span{border-bottom:1px solid currentColor}
   .instagram-posts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
   .instagram-posts :global(a){display:block;aspect-ratio:1;overflow:hidden;background:var(--surface)}
   .instagram-posts :global(img){width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
@@ -57,9 +58,10 @@
   .instagram-status{margin:0;color:var(--secondary);font-size:14px}
   .instagram-status:empty{display:none}
   footer{min-height:180px;border-top:1px solid var(--hairline);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:48px}
-  .wordmark{font-family:var(--script);font-size:36px;font-weight:600;line-height:1;color:var(--accent)}
-  footer div{display:flex;gap:24px;font-size:16px}footer p{justify-self:end;margin:0;color:var(--secondary);font-size:16px}
-  @media(max-width:760px){.instagram-strip{padding:60px 16px 48px}.instagram-posts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
-  @media(max-width:600px){.instagram-heading{align-items:start;flex-direction:column;gap:12px}footer{grid-template-columns:1fr;align-items:start;padding:40px 24px}.wordmark{font-size:clamp(28px,8vw,36px)}footer p{justify-self:start}}
+  .wordmark{display:inline-flex;align-items:center;min-height:44px;font-family:var(--script);font-size:36px;font-weight:600;line-height:1;color:var(--accent)}
+  footer div{display:flex;gap:24px;font-size:16px}footer div a{display:inline-flex;align-items:center;min-height:44px}footer p{justify-self:end;margin:0;color:var(--secondary);font-size:16px}
+  @media(min-width:601px){.instagram-heading>a{margin-bottom:-9px}}
+  @media(max-width:760px){.instagram-strip{padding:60px calc(16px + env(safe-area-inset-right)) 48px calc(16px + env(safe-area-inset-left))}.instagram-posts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
+  @media(max-width:600px){.instagram-heading{align-items:start;flex-direction:column;gap:4px}footer{grid-template-columns:1fr;align-items:start;padding:40px calc(24px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left))}.wordmark{font-size:clamp(28px,8vw,36px)}footer p{justify-self:start}}
   @media(prefers-reduced-motion:reduce){.instagram-posts :global(img){transition:none}}
 </style>

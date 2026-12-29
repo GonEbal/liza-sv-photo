@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import Lightbox from '../../components/Lightbox';
-import PageAnalytics from '../../components/PageAnalytics';
+import Lightbox from '../../components/Lightbox.astro';
+import PageAnalytics from '../../components/PageAnalytics.astro';
 import { getSiteContent } from '../../lib/sanity';
 import type { Collection } from '../../lib/types';
 
@@ -17,12 +17,12 @@ const currentIndex = collections.findIndex((item: Collection) => item.slug === c
 const next = collections[(currentIndex + 1) % collections.length];
 ---
 <BaseLayout title={`${collection.title} — Liza Sv Photography`} description={collection.storyIntro}>
-  <PageAnalytics event="collection_opened" slug={collection.slug} client:load />
+  <PageAnalytics event="collection_opened" slug={collection.slug} />
   <Header /><main>
     <div class="shell"><a class="back-link" href="/work"><span aria-hidden="true">←</span> Back to portfolio</a></div>
     <header class="collection-head shell"><p class="kicker">{collection.location}{collection.date ? ` · ${collection.date}` : ''}</p><h1>{collection.title}</h1><p>{collection.storyIntro}</p>{collection.mediums.length > 0 && <p class="kicker">{collection.mediums.join(' / ')}</p>}</header>
     {collection.super8VideoUrl&&<video class="super8" src={collection.super8VideoUrl} muted autoplay loop playsinline></video>}
-    <section class="gallery shell"><Lightbox photos={collection.photos} slug={collection.slug} client:load /></section>
+    <section class="gallery shell"><Lightbox photos={collection.photos} slug={collection.slug} /></section>
     {collections.length > 1
       ? <a class="next shell" href={`/collections/${next.slug}`}><p class="kicker">Next story</p><h2>{next.title}</h2><span>View story →</span></a>
       : <a class="next shell" href="/work"><p class="kicker">Portfolio</p><h2>Explore all work</h2><span>View work →</span></a>}
@@ -30,9 +30,9 @@ const next = collections[(currentIndex + 1) % collections.length];
 </BaseLayout>
 <style is:global>
   .back-link{display:inline-block;margin-top:19px;padding-block:13px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--secondary);transition:color .2s}.back-link:hover{color:var(--ink)}.collection-head{text-align:center;padding:48px 0 80px}.collection-head h1{font-size:clamp(64px,9vw,128px);line-height:.86;margin:.25em 0}.collection-head>p:not(.kicker){max-width:600px;margin:0 auto 24px;color:var(--secondary);font-size:20px}.super8{width:min(1280px,calc(100% - 48px));margin:0 auto 64px;display:block;aspect-ratio:16/9;object-fit:cover}.gallery{padding-bottom:140px}.photo-grid{column-count:3;column-gap:16px}.photo-grid button{display:block;width:100%;margin:0 0 16px;padding:0;border:0;background:none;color:var(--ink);text-align:left;break-inside:avoid;cursor:zoom-in}.photo-grid button img{width:100%;height:auto}.photo-grid button span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--secondary);padding-top:8px}
-  .lightbox{position:fixed;z-index:100;inset:0;background:rgba(31,28,24,.96);display:flex;align-items:center;justify-content:center;color:white}.lightbox img{max-width:min(82vw,1100px);max-height:82vh;object-fit:contain}.lightbox button{border:0;background:none;color:white;cursor:pointer}.lightbox-close{position:absolute;top:24px;right:32px;font-size:11px;text-transform:uppercase;letter-spacing:.12em}.lightbox-prev,.lightbox-next{position:absolute;top:50%;font-size:24px}.lightbox-prev{left:24px}.lightbox-next{right:24px}.next{display:block;padding:90px 0;border-top:1px solid var(--hairline)}.next h2{font-size:clamp(48px,7vw,96px);margin:.1em 0}.next span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-  @media(max-width:760px){.back-link{margin-top:11px}.collection-head{padding:32px 0 48px}.photo-grid{column-count:2;column-gap:12px}.photo-grid button{margin-bottom:12px}.super8{width:calc(100% - 32px)}}
-  @media(max-width:480px){.photo-grid{column-count:1}}
+  .lightbox{position:fixed;z-index:100;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:rgba(31,28,24,.97);display:flex;align-items:center;justify-content:center;color:white}.lightbox[hidden]{display:none}.lightbox img{max-width:min(calc(100vw - 128px - env(safe-area-inset-left) - env(safe-area-inset-right)),82vw,1100px);max-height:78svh;width:auto;height:auto;object-fit:contain}.lightbox button{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(31,28,24,.42);color:white;cursor:pointer;backdrop-filter:blur(4px)}.lightbox button:hover{background:rgba(31,28,24,.68)}.lightbox button:focus-visible{outline:2px solid white;outline-offset:3px}.lightbox-close{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));padding:0 18px;font:500 12px/1 var(--utility);letter-spacing:.08em;text-transform:uppercase}.lightbox-prev,.lightbox-next{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;line-height:1}.lightbox-prev{left:calc(12px + env(safe-area-inset-left))}.lightbox-next{right:calc(12px + env(safe-area-inset-right))}.next{display:block;padding:90px 0;border-top:1px solid var(--hairline)}.next h2{font-size:clamp(48px,7vw,96px);margin:.1em 0}.next span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  @media(max-width:760px){.back-link{margin-top:11px}.collection-head{padding:28px 0 40px}.photo-grid{column-count:2;column-gap:12px}.photo-grid button{margin-bottom:12px}.super8{width:calc(100% - 32px)}}
+  @media(max-width:560px){.lightbox img{max-width:calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:70svh}.lightbox-close{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}.lightbox-prev,.lightbox-next{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:none}.lightbox-prev{left:calc(16px + env(safe-area-inset-left))}.lightbox-next{right:calc(16px + env(safe-area-inset-right))}}
   .collection-head h1{font-size:clamp(40px,5.3vw,67px);line-height:1.12}
   .collection-head>p:not(.kicker){font-size:16px}
   .next h2{font-size:clamp(30px,3vw,38px);line-height:1.22}

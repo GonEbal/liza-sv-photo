@@ -6,8 +6,9 @@ import InquiryForm from '../components/InquiryForm';
 import PageAnalytics from '../components/PageAnalytics';
 import { getSiteContent } from '../lib/sanity';
 
-const { site, collections } = await getSiteContent();
-const detailImage = collections.flatMap(collection => collection.photos.map(photo => photo.image))
+const { site, collections, pagePhotos } = await getSiteContent();
+const heroImage = pagePhotos.contactHero ?? site.heroImage;
+const detailImage = pagePhotos.contactDetail ?? collections.flatMap(collection => collection.photos.map(photo => photo.image))
   .find(image => image.src !== site.heroImage.src);
 ---
 <BaseLayout title="Inquire — Liza Sv Photography" description="Inquire about availability for your engagement, portrait, elopement, wedding, or destination session.">
@@ -15,7 +16,7 @@ const detailImage = collections.flatMap(collection => collection.photos.map(phot
   <PageAnalytics event="contact_opened" client:load />
   <main>
     <section class="contact-hero shell">
-      <img class="hero-image" src={site.heroImage.src} srcset={site.heroImage.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 38vw" width={site.heroImage.width} height={site.heroImage.height} alt={site.heroImage.alt} />
+      <img class="hero-image" src={heroImage.src} srcset={heroImage.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 38vw" width={heroImage.width} height={heroImage.height} alt={heroImage.alt} />
       <div class="hero-copy">
         {detailImage && <img class="detail-image" src={detailImage.src} srcset={detailImage.srcSet} sizes="(max-width: 760px) 25vw, 150px" width={detailImage.width} height={detailImage.height} alt="" loading="lazy" decoding="async" />}
         <p class="kicker">Get in touch</p>

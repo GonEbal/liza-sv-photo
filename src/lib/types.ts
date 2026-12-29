@@ -7,6 +7,22 @@ export interface ImageSource {
   alt: string;
 }
 
+export interface PagePhotography {
+  homeHero: ImageSource[];
+  homeGallery: Array<{ image: ImageSource; slug?: string }>;
+  homePortrait?: ImageSource;
+  homeBanner?: ImageSource;
+  homeApproach: ImageSource[];
+  investmentHero?: ImageSource;
+  investmentDetail?: ImageSource;
+  investmentWeddings?: ImageSource;
+  investmentElopements?: ImageSource;
+  investmentPortraits?: ImageSource;
+  aboutPortrait?: ImageSource;
+  contactHero?: ImageSource;
+  contactDetail?: ImageSource;
+}
+
 export interface Collection {
   title: string;
   slug: string;

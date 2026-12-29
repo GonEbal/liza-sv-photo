@@ -1,5 +1,15 @@
 # Liza Sv Photography
 
+## Managing photos in Sanity
+
+Open the existing **Homepage photos**, **Investment page photos**, **About page photos**, or **Contact page photos** document in Sanity Studio to choose images independently for each page. Edit the existing document rather than creating another one: the site reads the documents with IDs `homePage`, `investmentPage`, `aboutPage`, and `contactPage`.
+
+The homepage has separate hero slideshow, gallery, portrait, banner, and approach photos. Gallery images may optionally link to a published Collection. Images can be reused across pages by selecting an existing asset. The Investment page has separate controls for the header and each offering; About and Contact have their own image fields. Empty fields retain the previous site imagery. The site's image URLs do not currently use Studio crop or hotspot settings.
+
+Collections remain individual photoshoot galleries, with a cover image for the Portfolio page. To add photos in batches, drag multiple files onto **Additional gallery photos (bulk upload)**. These appear after the existing **Gallery photos**; reorder each list separately and add alt text to each image. The homepage's hero, gallery, and approach image lists also accept multiple dropped files. [Sanity's image documentation](https://www.sanity.io/docs/studio/image-type) describes batch uploads and reusable assets.
+
+Publish the edited document in Sanity. The static website must then be rebuilt and deployed to show the changes. Existing Site Settings and Collection drafts are not migrated or published automatically.
+
 ```sh
 npm create astro@latest -- --template minimal
 ```

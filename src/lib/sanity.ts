@@ -1,6 +1,6 @@
 import { createClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
-import type { Collection, ImageSource, SiteSettings } from './types';
+import type { Collection, ImageSource, PagePhotography, SiteSettings } from './types';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET || 'production';
@@ -78,6 +78,8 @@ const fallbackCollections: Collection[] = [{
 
 interface SanityImage {
   alt?: string;
+  caption?: string;
+  collectionSlug?: string | null;
   asset?: {
     _id: string;
     metadata?: { dimensions?: { width: number; height: number } };
@@ -91,12 +93,29 @@ interface SanitySiteDocument extends Partial<Omit<SiteSettings, 'heroImage' | 'a
   investmentCollection?: { slug?: string | null } | null;
 }
 
-interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'photos' | 'mediums' | 'storyIntro'> {
+interface SanityCollectionDocument extends Omit<Collection, 'coverImage' | 'coverAlt' | 'photos' | 'mediums' | 'storyIntro'> {
   coverImage?: SanityImage;
   coverAlt?: string;
   mediums?: Collection['mediums'] | null;
   storyIntro?: string | null;
   photos?: Array<Omit<Collection['photos'][number], 'image'> & { image?: SanityImage }> | null;
+  additionalPhotos?: SanityImage[] | null;
+}
+
+interface SanityPagePhotos {
+  homeHero?: SanityImage[] | null;
+  homeGallery?: SanityImage[] | null;
+  homePortrait?: SanityImage | null;
+  homeBanner?: SanityImage | null;
+  homeApproach?: SanityImage[] | null;
+  investmentHero?: SanityImage | null;
+  investmentDetail?: SanityImage | null;
+  investmentWeddings?: SanityImage | null;
+  investmentElopements?: SanityImage | null;
+  investmentPortraits?: SanityImage | null;
+  aboutPortrait?: SanityImage | null;
+  contactHero?: SanityImage | null;
+  contactDetail?: SanityImage | null;
 }
 
 function imageSource(image: SanityImage | null | undefined, fallback: ImageSource, builder: ReturnType<typeof createImageUrlBuilder> | null): ImageSource {
@@ -120,13 +139,15 @@ function imageSource(image: SanityImage | null | undefined, fallback: ImageSourc
   };
 }
 
-export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[]; featuredCollections: Collection[]; investmentCollection: Collection | null }> {
-  if (!projectId) return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null };
+export async function getSiteContent(): Promise<{ site: SiteSettings; collections: Collection[]; featuredCollections: Collection[]; investmentCollection: Collection | null; pagePhotos: PagePhotography }> {
+  const emptyPagePhotos: PagePhotography = { homeHero: [], homeGallery: [], homeApproach: [] };
+  if (!projectId) return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null, pagePhotos: emptyPagePhotos };
 
   const client = createClient({ projectId, dataset, apiVersion: '2026-12-21', useCdn: false });
   const builder = createImageUrlBuilder(client);
   try {
-    const [siteDocument, collectionDocuments] = await Promise.all([
+    const imageProjection = `{alt,caption,asset->{_id,metadata{dimensions{width,height}}}}`;
+    const [siteDocument, collectionDocuments, homeDocument, investmentDocument, aboutDocument, contactDocument] = await Promise.all([
       client.fetch<SanitySiteDocument | null>(`*[_type == "siteSettings"][0]{
         siteTitle,heroMediaType,heroVideoUrl,heroKicker,heroHeadline,philosophyHeading,philosophyBody,artistIntro,travelNotes,
         "featuredCollections":featuredCollections[]->{"slug":slug.current},
@@ -138,7 +159,24 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
         title,"slug":slug.current,category,location,date,mediums,storyIntro,
         "coverImage":coverImage{alt,asset->{_id,metadata{dimensions{width,height}}}},
         "coverAlt":coverImage.alt,super8VideoUrl,order,
-        photos[]{ "image":image{alt,asset->{_id,metadata{dimensions{width,height}}}},alt,caption,layoutHint }
+        photos[]{ "image":image{alt,asset->{_id,metadata{dimensions{width,height}}}},alt,caption,layoutHint },
+        "additionalPhotos":additionalPhotos[]${imageProjection}
+      }`),
+      client.fetch<SanityPagePhotos | null>(`*[_id == "homePage" && _type == "homePage"][0]{
+        "homeHero":heroImages[]${imageProjection},
+        "homeGallery":galleryImages[]{alt,"collectionSlug":collection->slug.current,asset->{_id,metadata{dimensions{width,height}}}},
+        "homePortrait":portrait${imageProjection},
+        "homeBanner":banner${imageProjection},
+        "homeApproach":approachImages[]${imageProjection}
+      }`),
+      client.fetch<SanityPagePhotos | null>(`*[_id == "investmentPage" && _type == "investmentPage"][0]{
+        "investmentHero":hero${imageProjection},"investmentDetail":detail${imageProjection},
+        "investmentWeddings":weddings${imageProjection},"investmentElopements":elopements${imageProjection},
+        "investmentPortraits":portraits${imageProjection}
+      }`),
+      client.fetch<SanityPagePhotos | null>(`*[_id == "aboutPage" && _type == "aboutPage"][0]{"aboutPortrait":portrait${imageProjection}}`),
+      client.fetch<SanityPagePhotos | null>(`*[_id == "contactPage" && _type == "contactPage"][0]{
+        "contactHero":hero${imageProjection},"contactDetail":detail${imageProjection}
       }`)
     ]);
 
@@ -158,10 +196,18 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
           coverAlt: collection.coverAlt || collection.coverImage?.alt || fallback.coverAlt,
           mediums: collection.mediums ?? [],
           storyIntro: collection.storyIntro ?? '',
-          photos: collection.photos?.map((photo, photoIndex) => ({
-            ...photo,
-            image: imageSource(photo.image, fallback.photos[photoIndex % fallback.photos.length].image, builder)
-          })) ?? []
+          photos: [
+            ...(collection.photos?.map((photo, photoIndex) => ({
+              ...photo,
+              image: imageSource(photo.image, fallback.photos[photoIndex % fallback.photos.length].image, builder)
+            })) ?? []),
+            ...(collection.additionalPhotos?.filter(photo => photo?.asset?._id).map(photo => ({
+              image: imageSource(photo, fallback.coverImage, builder),
+              alt: photo.alt || fallback.coverAlt,
+              caption: photo.caption,
+              layoutHint: 'pair' as const
+            })) ?? [])
+          ]
           };
         })
       : fallbackCollections;
@@ -176,9 +222,35 @@ export async function getSiteContent(): Promise<{ site: SiteSettings; collection
       ? collectionsBySlug.get(siteDocument.investmentCollection.slug) ?? null
       : null;
 
-    return { site, collections, featuredCollections, investmentCollection };
+    const selectedImage = (image: SanityImage | null | undefined) =>
+      image?.asset?._id ? imageSource(image, fallbackSite.heroImage, builder) : undefined;
+    const selectedImages = (images: SanityImage[] | null | undefined) =>
+      images?.flatMap(image => {
+        const selected = selectedImage(image);
+        return selected ? [selected] : [];
+      }) ?? [];
+    const pagePhotos: PagePhotography = {
+      homeHero: selectedImages(homeDocument?.homeHero),
+      homeGallery: homeDocument?.homeGallery?.flatMap(photo => {
+        const image = selectedImage(photo);
+        return image ? [{ image, slug: photo.collectionSlug || undefined }] : [];
+      }) ?? [],
+      homePortrait: selectedImage(homeDocument?.homePortrait),
+      homeBanner: selectedImage(homeDocument?.homeBanner),
+      homeApproach: selectedImages(homeDocument?.homeApproach),
+      investmentHero: selectedImage(investmentDocument?.investmentHero),
+      investmentDetail: selectedImage(investmentDocument?.investmentDetail),
+      investmentWeddings: selectedImage(investmentDocument?.investmentWeddings),
+      investmentElopements: selectedImage(investmentDocument?.investmentElopements),
+      investmentPortraits: selectedImage(investmentDocument?.investmentPortraits),
+      aboutPortrait: selectedImage(aboutDocument?.aboutPortrait),
+      contactHero: selectedImage(contactDocument?.contactHero),
+      contactDetail: selectedImage(contactDocument?.contactDetail)
+    };
+
+    return { site, collections, featuredCollections, investmentCollection, pagePhotos };
   } catch (error) {
     if (import.meta.env.DEV) console.warn('Sanity content fetch failed; using bundled portfolio defaults.', error);
-    return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null };
+    return { site: fallbackSite, collections: fallbackCollections, featuredCollections: [], investmentCollection: null, pagePhotos: emptyPagePhotos };
   }
 }

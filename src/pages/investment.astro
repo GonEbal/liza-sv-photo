@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSiteContent } from '../lib/sanity';
 
-const { site, collections, investmentCollection } = await getSiteContent();
+const { site, collections, investmentCollection, pagePhotos } = await getSiteContent();
 const selectedCollection = investmentCollection ?? collections[0];
 const images = [
   ...(selectedCollection ? [selectedCollection.coverImage, ...selectedCollection.photos.map(photo => photo.image)] : []),
@@ -13,6 +13,8 @@ const images = [
   site.artistImage
 ].filter((image, index, all) => all.findIndex(candidate => candidate.src === image.src) === index);
 const imageAt = (index: number) => images[index % images.length];
+const heroImage = pagePhotos.investmentHero ?? imageAt(0);
+const detailImage = pagePhotos.investmentDetail ?? imageAt(1);
 const offerings = [
   {
     title: 'Weddings & destinations',
@@ -37,10 +39,10 @@ const offerings = [
         <h1>For stories <span>that feel</span> like you.</h1>
       </div>
       <div class="hero-photo">
-        <img src={imageAt(0).src} srcset={imageAt(0).srcSet} sizes="(max-width: 760px) 65vw, 35vw" width={imageAt(0).width} height={imageAt(0).height} alt={imageAt(0).alt} fetchpriority="high" />
+        <img src={heroImage.src} srcset={heroImage.srcSet} sizes="(max-width: 760px) 65vw, 35vw" width={heroImage.width} height={heroImage.height} alt={heroImage.alt} fetchpriority="high" />
       </div>
       <div class="hero-detail">
-        <img src={imageAt(1).src} srcset={imageAt(1).srcSet} sizes="(max-width: 760px) 37vw, 20vw" width={imageAt(1).width} height={imageAt(1).height} alt={imageAt(1).alt} />
+        <img src={detailImage.src} srcset={detailImage.srcSet} sizes="(max-width: 760px) 37vw, 20vw" width={detailImage.width} height={detailImage.height} alt={detailImage.alt} />
       </div>
     </header>
 
@@ -60,7 +62,7 @@ const offerings = [
         <p>Every celebration is different. Reach out for collection details and availability.</p>
       </div>
       {offerings.map((offering, index) => {
-        const image = imageAt(index + 1);
+        const image = [pagePhotos.investmentWeddings, pagePhotos.investmentElopements, pagePhotos.investmentPortraits][index] ?? imageAt(index + 1);
         return <article class:list={['offering', { 'offering-reverse': index % 2 === 1 }]}>
           <div class="offering-image">
             <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 45vw" width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />

@@ -3,13 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getSiteContent } from '../lib/sanity';
-const { site } = await getSiteContent();
+const { site, pagePhotos } = await getSiteContent();
+const portrait = pagePhotos.aboutPortrait ?? site.artistImage;
 ---
 <BaseLayout title="About — Liza Sv Photography">
   <Header /><main>
     <section class="about shell">
       <div><p class="kicker">About Liza</p><h1>Timeless, honest images that feel like you.</h1></div>
-      <img src={site.artistImage.src} srcset={site.artistImage.srcSet} sizes="(max-width: 760px) 100vw, 50vw" width={site.artistImage.width} height={site.artistImage.height} alt={site.artistImage.alt} />
+      <img src={portrait.src} srcset={portrait.srcSet} sizes="(max-width: 760px) 100vw, 50vw" width={portrait.width} height={portrait.height} alt={portrait.alt} />
     </section>
     <section class="philosophy shell"><p>{site.philosophyBody}</p><p>{site.artistIntro}</p></section>
     <section class="formats shell"><p class="kicker">Available for</p><div><article><h2>Engagements &amp; portraits</h2><p>Engagement, anniversary, maternity, family, and everyday memories together.</p></article><article><h2>City Hall &amp; elopements</h2><p>City Hall ceremonies and intimate elopements in a meaningful place.</p></article><article><h2>Weddings &amp; destinations</h2><p>From the key moments to a full day captured.</p></article></div></section>

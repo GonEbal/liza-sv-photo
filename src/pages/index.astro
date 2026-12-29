@@ -6,16 +6,19 @@ import PageAnalytics from '../components/PageAnalytics';
 import PhotoSequence from '../components/PhotoSequence';
 import { getSiteContent } from '../lib/sanity';
 
-const { site, collections, featuredCollections } = await getSiteContent();
+const { site, collections, featuredCollections, pagePhotos } = await getSiteContent();
 const homepageCollections = featuredCollections.length ? featuredCollections : collections;
-const heroImages = [
+const heroImages = pagePhotos.homeHero.length ? pagePhotos.homeHero : [
   site.heroImage,
   ...homepageCollections.slice(0, 3).flatMap(collection => [collection.coverImage, ...collection.photos.slice(0, 1).map(photo => photo.image)])
 ];
-const galleryImages = homepageCollections.flatMap(collection => [
+const galleryImages = pagePhotos.homeGallery.length ? pagePhotos.homeGallery.map(item => ({ ...item, alt: item.image.alt })) : homepageCollections.flatMap(collection => [
   { image: collection.coverImage, alt: collection.coverAlt, slug: collection.slug },
   ...collection.photos.map(photo => ({ image: photo.image, alt: photo.alt, slug: collection.slug }))
 ]).filter((item, index, all) => all.findIndex(candidate => candidate.image.src === item.image.src) === index);
+const portrait = pagePhotos.homePortrait ?? site.artistImage;
+const banner = pagePhotos.homeBanner ?? site.heroImage;
+const approachImages = pagePhotos.homeApproach.length ? pagePhotos.homeApproach : galleryImages.slice(0, 2).map(item => item.image);
 ---
 
 <BaseLayout title="Liza Sv Photography" description={site.philosophyBody}>
@@ -25,7 +28,7 @@ const galleryImages = homepageCollections.flatMap(collection => [
     <section class="hero" aria-label="Featured photography">
       {site.heroMediaType === 'video' && site.heroVideoUrl
         ? <video src={site.heroVideoUrl} muted autoplay loop playsinline aria-label={site.heroKicker} />
-        : <PhotoSequence images={heroImages} label={site.heroImage.alt} className="hero-sequence" sizes="100vw" client:load />}
+        : <PhotoSequence images={heroImages} label="Featured photography" className="hero-sequence" sizes="100vw" client:load />}
     </section>
 
     <section class="intro">
@@ -35,9 +38,11 @@ const galleryImages = homepageCollections.flatMap(collection => [
 
     <section class="gallery" aria-label="Featured photographs">
       {galleryImages.map(({ image, alt, slug }) => (
-        <a href={`/collections/${slug}`} aria-label={`View ${alt}`}>
+        slug ? <a href={`/collections/${slug}`} aria-label={`View gallery: ${alt}`}>
           <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(50vw - 15px), calc(33vw - 16px)" width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
-        </a>
+        </a> : <div class="gallery-image">
+          <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(50vw - 15px), calc(33vw - 16px)" width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
+        </div>
       ))}
     </section>
 
@@ -48,18 +53,18 @@ const galleryImages = homepageCollections.flatMap(collection => [
         <p>{site.artistIntro}</p>
         <a class="outline-link" href="/about">More about Liza</a>
       </div>
-      <img src={site.artistImage.src} srcset={site.artistImage.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 40vw" width={site.artistImage.width} height={site.artistImage.height} alt={site.artistImage.alt} loading="lazy" decoding="async" />
+      <img src={portrait.src} srcset={portrait.srcSet} sizes="(max-width: 760px) calc(100vw - 32px), 40vw" width={portrait.width} height={portrait.height} alt={portrait.alt} loading="lazy" decoding="async" />
     </section>
 
     <section class="portfolio-banner">
-      <img src={site.heroImage.src} srcset={site.heroImage.srcSet} sizes="100vw" width={site.heroImage.width} height={site.heroImage.height} alt="" loading="lazy" decoding="async" />
+      <img src={banner.src} srcset={banner.srcSet} sizes="100vw" width={banner.width} height={banner.height} alt="" loading="lazy" decoding="async" />
       <a href="/work">View the portfolio</a>
     </section>
 
     <section class="approach shell">
       <div class="approach-images">
-        {galleryImages.slice(0, 2).map(({ image, alt }) => (
-          <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(50vw - 24px), 25vw" width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
+        {approachImages.slice(0, 2).map(image => (
+          <img src={image.src} srcset={image.srcSet} sizes="(max-width: 760px) calc(50vw - 24px), 25vw" width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" />
         ))}
       </div>
       <div class="approach-copy">
@@ -87,7 +92,7 @@ const galleryImages = homepageCollections.flatMap(collection => [
   .intro p,.accent{color:var(--accent);font-style:italic}
   .intro p{margin:28px auto 0;font-size:18px}
   .gallery{columns:3;column-gap:12px;padding:0 12px}
-  .gallery a{display:block;break-inside:avoid;margin-bottom:12px}
+  .gallery a,.gallery-image{display:block;break-inside:avoid;margin-bottom:12px}
   .gallery img{width:100%;height:auto}
   .gallery a:focus-visible,.portfolio-banner a:focus-visible,.outline-link:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
   .artist{display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,12vw,150px);align-items:center;padding-top:120px;padding-bottom:120px}
@@ -109,7 +114,7 @@ const galleryImages = homepageCollections.flatMap(collection => [
   @media(max-width:760px){
     .hero{height:110vw;min-height:480px;max-height:750px}
     .intro{padding:64px 24px 72px}
-    .gallery{columns:2;column-gap:10px;padding:0 10px}.gallery a{margin-bottom:10px}
+    .gallery{columns:2;column-gap:10px;padding:0 10px}.gallery a,.gallery-image{margin-bottom:10px}
     .artist,.approach{grid-template-columns:1fr;gap:40px;padding-top:80px;padding-bottom:80px}
     .artist img{max-height:none}.approach-images{order:2}
     .travel{grid-template-columns:1fr}.travel div{grid-template-columns:1fr;gap:16px}
